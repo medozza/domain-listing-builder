@@ -2148,6 +2148,61 @@ export const PRESET_DATA = {
   },
   "b64": "ZG9tYWluLGN1cnJlbmN5LGJ1eV9ub3csbWluX29mZmVyLHJlbnRfZW5hYmxlZCxyZW50LGxlYXNlX2JlZm9yZV9vd25fZW5hYmxlZCxsZWFzZV9iZWZvcmVfb3duX21pbl9tb250aHMsbGVhc2VfYmVmb3JlX293bl9tYXhfbW9udGhzLGN1c3RvbV9kaXNwbGF5X25hbWUsYWN0aW9uCmV4YW1wbGUuY29tLEVVUiw0MDAsOTkseWVzLDEwMCx5ZXMsMiw0LEV4YW1wbGUuY29tLHVwc2VydApleGFtcGxlMi5jb20sR0JQLCw5OSxubywsbm8sLCwsdXBzZXJ0CmV4YW1wbGUzLmNvbSwsLCwsLCwsLCxkZWxldGU="
  },
+ "dnx": {
+  "template": {
+   "file": "dnx-import.csv",
+   "kind": "csv",
+   "sheet": "",
+   "sheets": [],
+   "headerRow": 1,
+   "cols": [
+    {
+     "i": 0,
+     "letter": "A",
+     "header": "Domain",
+     "raw": "Domain",
+     "sample": "example1.com",
+     "list": null
+    },
+    {
+     "i": 1,
+     "letter": "B",
+     "header": "Asking Price",
+     "raw": "Asking Price",
+     "sample": "5000",
+     "list": null
+    },
+    {
+     "i": 2,
+     "letter": "C",
+     "header": "Reserve Price",
+     "raw": "Reserve Price",
+     "sample": "2500",
+     "list": null
+    },
+    {
+     "i": 3,
+     "letter": "D",
+     "header": "Min Offer",
+     "raw": "Min Offer",
+     "sample": "500",
+     "list": null
+    }
+   ],
+   "exampleRows": 2,
+   "subRows": [],
+   "preamble": [],
+   "csv": {
+    "delimiter": ",",
+    "bom": false,
+    "eol": "\n",
+    "quoteHeader": false,
+    "endsWithNewline": true
+   },
+   "notes": []
+  },
+  "b64": "RG9tYWluLEFza2luZyBQcmljZSxSZXNlcnZlIFByaWNlLE1pbiBPZmZlcgpleGFtcGxlMS5jb20sNTAwMCwyNTAwLDUwMApleGFtcGxlMi5jb20sMjUwMCwsMjUwCg=="
+ },
  "namegulf": {
   "template": {
    "file": "namegulf-paste.txt",

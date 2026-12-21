@@ -272,6 +272,14 @@ export const PRESETS = [
     notes: "Drag the file into Nameshift's Import box. Each row is upserted (added or updated); a domain you tick under Take off sale gets action = delete. The domain goes in lower case and custom_display_name keeps your capitals. Rent and the lease-before-own minimum months are left empty. Nameshift's help page doesn't document this format, so check a couple of domains after the first import.",
   },
   {
+    id: "dnx", name: "DNX",
+    blurb: "CSV: Domain, Asking Price, Reserve Price, Min Offer.",
+    out: "csv", csv: { bom: false, eol: "\n" }, currency: "USD",
+    cols: [field("domain", { req: true }), money("price"), money("floor"), money("min")],
+    removal: { enabled: false, cols: {} },
+    notes: "DNX: My Domains > Import > Import from CSV (one .csv file, header row required). DNX then asks you to pick the Domain column and, step by step, the Asking Price, Reserve Price and Min Offer columns: pick the matching names (any price step can be skipped). Prices must be plain numbers. Values in the file can replace prices already saved at DNX. Import > Add manually only takes domain names, one per line, no prices. Mark sold names in DNX itself.",
+  },
+  {
     id: "namegulf", name: "NameGulf",
     blurb: "Paste box: one domain per line, 10 at a time.",
     out: "paste", batch: 10, csv: {}, labels: ["Domain"],

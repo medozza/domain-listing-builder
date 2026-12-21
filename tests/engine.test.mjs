@@ -214,6 +214,19 @@ test("PerfectDomains CSV keeps its # header and LF endings", async () => {
   assert.deepEqual(newProfile("PD", t).cols.map((c) => c.field), ["domain", "price", "min"]);
 });
 
+test("DNX CSV: Domain, Asking Price, Reserve Price, Min Offer", async () => {
+  const { profile } = presetProfile("dnx");
+  const doms = DOMAINS.map((d, i) => (i === 0 ? { ...d, floor: 5000 } : d));
+  const f = await renderFile(buildExport(profile, doms, { settings: SETTINGS }), null, new Date(2026, 11, 21));
+  const lines = f.data.trimEnd().split("\n");
+  assert.equal(lines[0], "Domain,Asking Price,Reserve Price,Min Offer");
+  assert.equal(lines[1], "AgentIntranet.com,7500,5000,100");
+  assert.equal(lines[2], "JouleOS.com,,,500");
+  assert.ok(!/\r/.test(f.data));
+  const t = await analyzeTemplate("dnx.csv", await tpl("dnx-import.csv"));
+  assert.deepEqual(newProfile("DNX", t).cols.map((c) => c.field), ["domain", "price", "floor", "min"]);
+});
+
 test("Daaz CSV", async () => {
   const { profile } = presetProfile("daaz");
   const f = await renderFile(buildExport(profile, DOMAINS, { settings: SETTINGS }), null, new Date(2026, 11, 21));
