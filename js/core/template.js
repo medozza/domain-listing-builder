@@ -25,9 +25,22 @@ export function detectHeaderRow(grid) {
   return best + 1;
 }
 
+/** Rows straight under the header with an empty first cell, such as NamePros' row of accepted values. */
+export function subRowsAfter(grid, headerRow) {
+  const out = [];
+  if (!headerRow) return out;
+  for (let r = headerRow; r < grid.length && out.length < 5; r++) {
+    const row = grid[r] || [];
+    if (str(row[0]) === "" && row.slice(1).some((c) => str(c) !== "")) out.push(row);
+    else break;
+  }
+  return out;
+}
+
 function columnsFrom(grid, headerRow, lists = []) {
   const header = headerRow ? grid[headerRow - 1] || [] : [];
-  const examples = dropBlankRows(grid.slice(headerRow));
+  const sub = subRowsAfter(grid, headerRow);
+  const examples = dropBlankRows(grid.slice(headerRow + sub.length));
   const width = Math.max(header.length, ...examples.slice(0, 50).map((r) => r.length), 1);
   const cols = [];
   for (let i = 0; i < width; i++) {
@@ -42,7 +55,7 @@ function columnsFrom(grid, headerRow, lists = []) {
     if (c.raw.trim() || str(c.sample) || c.list) break;
     cols.pop();
   }
-  return { cols, exampleRows: examples.length };
+  return { cols, exampleRows: examples.length, subRows: sub };
 }
 
 /**
@@ -57,9 +70,9 @@ export async function analyzeTemplate(fileName, bytes, opts = {}) {
     const dialect = detectDialect(text);
     const grid = parseCSV(text, dialect.delimiter);
     const headerRow = opts.headerRow ?? detectHeaderRow(grid);
-    const { cols, exampleRows } = columnsFrom(grid, headerRow);
+    const { cols, exampleRows, subRows } = columnsFrom(grid, headerRow);
     return {
-      file: fileName, kind: "csv", sheet: "", sheets: [], headerRow, cols, exampleRows,
+      file: fileName, kind: "csv", sheet: "", sheets: [], headerRow, cols, exampleRows, subRows,
       preamble: headerRow > 1 ? grid.slice(0, headerRow - 1) : [], csv: dialect,
       preview: grid.slice(0, Math.max(headerRow, 0) + 6), notes: [],
     };
@@ -73,14 +86,14 @@ export async function analyzeTemplate(fileName, bytes, opts = {}) {
   if (!pick) throw new Error(`No sheet called "${opts.sheet}".`);
   const grid = sheetGrid(pick, 5000);
   const headerRow = opts.headerRow ?? detectHeaderRow(grid);
-  const { cols, exampleRows } = columnsFrom(grid, headerRow, pick.lists);
+  const { cols, exampleRows, subRows } = columnsFrom(grid, headerRow, pick.lists);
   const notes = [];
   if (pick.hasTable) notes.push("This sheet uses an Excel table. Check the first file you make from it.");
   // instruction text in the workbook that tells sellers to upload a CSV
   const allText = wb.sheets.flatMap((s) => sheetGrid(s, 80).flat()).map(str).join(" ");
   const saysCsv = /save[^.]{0,60}\bcsv\b|\bcsv\b[^.]{0,40}before upload/i.test(allText);
   return {
-    file: fileName, kind: "xlsx", sheet: pick.name, sheets: wb.sheets.map((s) => s.name), headerRow, cols, exampleRows,
+    file: fileName, kind: "xlsx", sheet: pick.name, sheets: wb.sheets.map((s) => s.name), headerRow, cols, exampleRows, subRows,
     preamble: headerRow > 1 ? grid.slice(0, headerRow - 1) : [],
     csv: { delimiter: ",", bom: false, eol: "\r\n", quoteHeader: false, endsWithNewline: true },
     saysCsv, preview: grid.slice(0, Math.max(headerRow, 0) + 6), notes,

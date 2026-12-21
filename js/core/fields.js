@@ -16,7 +16,7 @@ export const FIELDS = [
   { id: "lto", label: "Lease to own", kind: "enum", values: YES_NO, syn: ["lease to own", "lto", "rent to own", "payment plan"] },
   { id: "lto_months", label: "LTO months", kind: "number", syn: ["max lease period", "lease period", "lto period", "lto term", "lto months", "lease term", "installment months"] },
   { id: "category", label: "Category", kind: "text", syn: ["category", "categories", "industry"] },
-  { id: "description", label: "Description", kind: "text", syn: ["description", "desc", "short description"] },
+  { id: "description", label: "Description", kind: "text", syn: ["description", "desc", "short description", "short desc"] },
   { id: "notes", label: "Notes", kind: "text", syn: ["notes", "note", "internal notes"] },
 ];
 export const FIELD = Object.fromEntries(FIELDS.map((f) => [f.id, f]));

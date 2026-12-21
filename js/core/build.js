@@ -22,6 +22,7 @@ export function newProfile(name, template, customNames = []) {
       quoteHeader: !!template.csv?.quoteHeader,
       trailingNewline: template.csv?.endsWithNewline !== false,
       keepAbove: template.headerRow > 1,
+      keepBelow: !!template.subRows?.length,
     },
     fileName: "{name} {date}",
     removal: { enabled: false, cols: {} },
@@ -216,7 +217,8 @@ export async function renderFile(built, templateBytes, when = new Date()) {
   const base = safeFileName(String(p.fileName || "{name} {date}").replace(/\{name\}/g, p.name).replace(/\{date\}/g, localDate(when)));
   if (p.out === "xlsx") {
     if (!templateBytes) throw new Error(`${p.name}: the template file is missing. Upload it again in Marketplaces.`);
-    const data = await fillXlsx(templateBytes, { sheet: t.sheet, headerRow: t.headerRow, rows: all.map((r) => r.cells) });
+    const keep = p.csv?.keepBelow !== false ? (t.subRows?.length || 0) : 0;
+    const data = await fillXlsx(templateBytes, { sheet: t.sheet, headerRow: t.headerRow + keep, rows: all.map((r) => r.cells) });
     return { name: base + ".xlsx", data, type: "xlsx" };
   }
   const c = p.csv || {};
@@ -224,9 +226,11 @@ export async function renderFile(built, templateBytes, when = new Date()) {
   const pad = (r) => Array.from({ length: width }, (_, i) => (r[i] == null ? "" : r[i]));
   const header = t.headerRow ? t.cols.map((col) => col.raw) : null;
   const above = c.keepAbove && t.preamble?.length ? t.preamble.map(pad) : [];
+  const below = c.keepBelow !== false && t.subRows?.length ? t.subRows.map(pad) : [];
   let body = all.map((r) => r.cells.map((v) => (typeof v === "number" ? plainNumber(v) : v)));
   // some uploaders want "domain.com" rather than "domain.com," when the later cells are empty
   if (c.trimTrailing) body = body.map((r) => { const x = [...r]; while (x.length > 1 && (x[x.length - 1] === "" || x[x.length - 1] == null)) x.pop(); return x; });
+  body = [...below, ...body];
   let text;
   if (above.length) {
     const top = toCSV(null, above, { delimiter: c.delimiter, eol: c.eol, trailingNewline: true });

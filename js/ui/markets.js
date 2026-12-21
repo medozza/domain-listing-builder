@@ -181,7 +181,7 @@ function previewGrid() {
   const hr = ed.p.template.headerRow;
   const width = Math.min(12, Math.max(...rows.map((r) => r.length)));
   return `<div class="scroll"><table class="prev"><tbody>${rows.slice(0, hr + 4).map((r, i) => `<tr class="${i + 1 === hr ? "hdr" : ""}"><td class="muted">${i + 1}</td>${Array.from({ length: width }, (_, c) => `<td>${esc(str(r[c]).slice(0, 60))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-    <p class="hint">Row ${hr || "none"} is the header${ed.p.template.exampleRows ? `; the ${ed.p.template.exampleRows} example row${ed.p.template.exampleRows === 1 ? " below it is" : "s below it are"} left out of your files` : ""}.</p>`;
+    <p class="hint">Row ${hr || "none"} is the header${ed.p.template.subRows?.length ? `, with ${ed.p.template.subRows.length} row${ed.p.template.subRows.length === 1 ? "" : "s"} of column notes under it` : ""}${ed.p.template.exampleRows ? `; the ${ed.p.template.exampleRows} example row${ed.p.template.exampleRows === 1 ? " below it is" : "s below it are"} left out of your files` : ""}.</p>`;
 }
 
 function sampleOutput() {
@@ -258,6 +258,7 @@ function editor() {
         <label class="chk"><input type="checkbox" data-chg="edCsv" data-k="trailingNewline" ${csv.trailingNewline !== false ? "checked" : ""}> End with a line break</label>
         <label class="chk"><input type="checkbox" data-chg="edCsv" data-k="trimTrailing" ${csv.trimTrailing ? "checked" : ""}> Drop empty cells at the end of a row</label>
         ${t.headerRow > 1 ? `<label class="chk"><input type="checkbox" data-chg="edCsv" data-k="keepAbove" ${csv.keepAbove ? "checked" : ""}> Keep the template's lines above the header</label>` : ""}
+        ${t.subRows?.length ? `<label class="chk"><input type="checkbox" data-chg="edCsv" data-k="keepBelow" ${csv.keepBelow !== false ? "checked" : ""}> Keep the template's ${t.subRows.length === 1 ? "row" : `${t.subRows.length} rows`} under the header (column notes)</label>` : ""}
       </div>` : ""}
     </div>
     <div class="section">

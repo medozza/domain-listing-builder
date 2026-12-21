@@ -179,6 +179,24 @@ export const PRESETS = [
     removal: { enabled: false, cols: {} },
     notes: "In Dynadot: Aftermarket, Seller, My Listings, Bulk Upload. Leave “Cancel existing listings not listed in the XLSX file” unticked: it cancels every listing missing from this file. Tick “Set installment payment plan to max…” so a plan that is too long is capped instead of dropped. Same-name listings are overwritten. Only domains in your Dynadot account can be listed, so this file holds domains whose Registrar field contains Dynadot (import Deqo's My Names export to get that field) plus any you set to Always for Dynadot. Descriptions lose their commas, which Dynadot doesn't allow. Enable For-Sale Landing Page is No and the List on Afternic and List on Sedo columns are empty, because you list there directly; change them under Columns. Delete sold names in My Listings.",
   },
+  {
+    id: "namepros", name: "NamePros",
+    blurb: "NamePros landers import: their own export format, all 63 columns.",
+    out: "csv", csv: { bom: false, eol: "\r\n", keepBelow: true }, currency: "USD",
+    // set by column name; every other column stays empty, which NamePros reads as "leave as it is"
+    byHeader: {
+      "Domain": field("domain", { req: true }),
+      "Min. offer": money("min", { fmt: "integer", when: "offer", min: 1 }),
+      "Buy now": money("price", { fmt: "integer", when: "bin", min: 1 }),
+      "Accept offers": field("sale_type", { map: { "Buy now": "never", "Make offer": "always", "Buy now or offer": "always" } }),
+      "Short desc.": field("description"),
+      "Categories": field("category"),
+      "For sale": field("status", { map: { "For sale": "for_sale", Paused: "unlisted", Sold: "unlisted", Dropped: "unlisted" } }),
+    },
+    listsByHeader: { "Accept offers": ["always", "with_price", "without_price", "never"], "For sale": ["for_sale", "promote_only", "unlisted"] },
+    removalByHeader: { "For sale": "unlisted" },
+    notes: "In NamePros: Import domain names, CSV file upload, choose this file, Preview, then Add domains. The file keeps all of NamePros' columns and its second header row, so it is read as your own export and every column is matched for you. Only filled cells change anything: everything else is left empty, which keeps each lander setting as it is (writing (inherit) would reset it to your account setting). Prices are whole US dollars. New domains are added and checked for verification; domains not in the file are left alone. Don't use Re-run import on an older file: it applies every value in it again.",
+  },
 ];
 
 /** A full profile for a preset, ready to save. */
@@ -190,14 +208,17 @@ export function presetProfile(id) {
   prof.preset = id;
   prof.out = p.out;
   // values the marketplace accepts, from its documentation, for columns its template has no dropdown for
-  for (const [j, list] of Object.entries(p.lists || {})) if (t.cols[j] && !t.cols[j].list) t.cols[j].list = list;
-  prof.cols = t.cols.map((c, j) => ({ ...p.cols[j], i: c.i, header: c.raw || c.header }));
+  const byName = (map) => Object.fromEntries(Object.entries(map || {}).map(([h, v]) => [t.cols.findIndex((c) => (c.raw || c.header).trim() === h), v]).filter(([j]) => j >= 0));
+  const lists = { ...(p.lists || {}), ...byName(p.listsByHeader) };
+  for (const [j, list] of Object.entries(lists)) if (t.cols[j] && !t.cols[j].list) t.cols[j].list = list;
+  const specs = p.byHeader ? t.cols.map((c) => p.byHeader[(c.raw || c.header).trim()] || blank()) : p.cols;
+  prof.cols = t.cols.map((c, j) => ({ ...specs[j], i: c.i, header: c.raw || c.header }));
   prof.csv = { ...prof.csv, ...(p.csv || {}) };
   if (!t.headerRow || t.headerRow <= 1) prof.csv.keepAbove = false;
   prof.currency = p.currency || "";
   prof.select = p.select || "forsale";
   if (p.only) prof.only = clone(p.only);
-  prof.removal = clone(p.removal);
+  prof.removal = p.removalByHeader ? { enabled: true, cols: byName(p.removalByHeader) } : clone(p.removal);
   prof.notes = p.notes;
   return { profile: prof, b64: data.b64 };
 }

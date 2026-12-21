@@ -276,6 +276,40 @@ test("Dynadot workbook: only Dynadot-registered names, prices as text like the s
   assert.deepEqual(g[2], ["JouleOS.com", "USD", "", "Yes", "500", "", "", "", "", "", "No"]);
 });
 
+test("NamePros: both header rows kept exactly, only our cells filled, (inherit) never written", async () => {
+  const { profile } = presetProfile("namepros");
+  const b = buildExport(profile, DOMAINS, { settings: SETTINGS, removals: new Set(["sandonyx.com"]) });
+  const f = await renderFile(b, null, new Date(2026, 11, 21));
+  const tplText = new TextDecoder().decode(await tpl("namepros-domains.csv"));
+  assert.ok(f.data.startsWith(tplText), "header and notes rows are byte-identical to NamePros' export");
+  const rows = parseCSV(f.data);
+  assert.equal(rows.length, 2 + 4);
+  const h = rows[0];
+  const cell = (r, name) => rows[r][h.indexOf(name)];
+  assert.equal(cell(2, "Domain"), "AgentIntranet.com");
+  assert.equal(cell(2, "Buy now"), "7500");
+  assert.equal(cell(2, "Min. offer"), "100");
+  assert.equal(cell(2, "Accept offers"), "always");
+  assert.equal(cell(2, "For sale"), "for_sale");
+  assert.equal(cell(2, "Google Analytics tag"), "");
+  assert.equal(cell(3, "Buy now"), ""); // JouleOS: offers only, its NamePros price is left as it is
+  assert.equal(cell(5, "Domain"), "SandOnyx.com");
+  assert.equal(cell(5, "For sale"), "unlisted");
+  assert.ok(!f.data.slice(tplText.length).includes("(inherit)"));
+  assert.ok(rows.every((r) => r.length === 63));
+});
+
+test("a NamePros export imports into the master list without its notes row", async () => {
+  const text = new TextDecoder().decode(await tpl("namepros-domains.csv")) + "DeepLooker.com,99,2889,always" + ",".repeat(59) + "\r\n";
+  const grid = parseCSV(text);
+  const plan = planImport(grid);
+  assert.equal(plan.skip, 1);
+  const res = mergeImport(grid, plan, new Map());
+  assert.equal(res.invalid.length, 0);
+  assert.equal(res.records[0].price, 2889);
+  assert.equal(res.records[0].min, 99);
+});
+
 test("only changes since the last file", () => {
   const { profile } = presetProfile("afternic");
   const first = buildExport(profile, DOMAINS, { settings: SETTINGS });

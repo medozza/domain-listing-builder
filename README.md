@@ -7,7 +7,7 @@ Every marketplace wants a different file: Afternic a 12-column CSV saved from it
 ## What it does
 
 - **Domains**: import your list from any CSV or Excel file (a Deqo export, a registrar export, your own sheet) or paste it. Columns are matched by name. Importing never deletes anything. You can edit domains one at a time or in bulk, with undo.
-- **Marketplaces**: eleven ready-made presets, built from the marketplaces' own template files:
+- **Marketplaces**: twelve ready-made presets, built from the marketplaces' own template files:
 
   | Preset | File it makes | Notes |
   |---|---|---|
@@ -21,6 +21,7 @@ Every marketplace wants a different file: Afternic a 12-column CSV saved from it
   | DomainAgents | CSV, no header: domain, Buy It Now price (USD) | Name alone when there is no price. Portfolio and default minimum offer are chosen on the upload page. |
   | Spaceship | SellerHub import CSV: offer minimum, buy now, LTO period, downpayment %, sale page | LTO Period only for lease-to-own domains. For Sale Page `on` (change under Columns). LF, no line break at the end. |
   | Unstoppable Domains | Bulk listing CSV (List via CSV) | Domain in lower case, Display Name with capitals; Offers Enabled from the sale type; LTO Term only for lease-to-own domains. Off sale: `For Sale = no`. |
+  | NamePros | Landers import CSV in NamePros' own export format (63 columns, two header rows) | Only Domain, Buy now, Min. offer, Accept offers, Short desc., Categories and For sale are filled; every other cell stays empty, which keeps that lander setting (writing `(inherit)` would reset it). Whole USD. Off sale: `For sale = unlisted`. |
   | Dynadot | Import Listings workbook (.xlsx), filled in place | Only domains whose Registrar field contains Dynadot, or set to Always for Dynadot. Prices written as text like Dynadot's sample. Descriptions without commas. Leave "Cancel existing listings not listed in the XLSX file" unticked. |
 
   Any other marketplace: drop its template (CSV, XLSX or XLTX) on the Marketplaces screen. The app finds the header row, the columns, the example rows and any dropdown values, guesses each column's source, and you adjust it once.

@@ -1,0 +1,109 @@
+Domain,Min. offer,Buy now,Accept offers,Min. offer BIN percentage,Price display,BIN payment methods,Escrow Concierge,User card,Immediate emails,Below min. offer emails,Accept more emails,NamePros branding,Masked redirect,Theme content bg. shade,Theme hue,Theme appearance,Theme page bg. type,Theme page bg. shade,Theme page bg. color,Theme header bg. type,Anonymous NS,Short desc.,Long desc. HTML helper,Long desc.,DNS: MX records,DNS: TXT records,DNS: CNAME records,Google Analytics tag,Fathom analytics ID,BANT qualification,Interest qualification,Unqualified interest emails,Unqualified BANT emails,Display cover images,Cover image list,Layout,Target price,Notes,Umami analytics ID,StatCounter configuration,Payment logos,Transparent header,Inquire label,Button text,Inquire heading,Categories,Include in portfolio,Portfolio cover image,Portfolio link to lander,Portfolio position,Automatic categories,For sale,Include in domain search,Dynamic Ads,External Feed,Theme backing pattern,Date added,Date updated,Min. offer target percentage,Min. offer price priority,Favicon on lander,Portfolio website address
+,"(inherit) = Inherit from account settings
+(disabled) = Disabled
+Integer greater than 0","(disabled) = Disabled
+Integer greater than 0","(inherit) = Inherit from account settings
+One of: always, with_price, without_price, never","(inherit) = Inherit from account settings
+(disabled) = Disabled
+Integer between 1 and 100, inclusive","(inherit) = Inherit from account settings
+One of: after, before, standalone","(inherit) = Inherit from account settings
+Comma-delimited list containing: escrow, paypal, stripe, atom, godaddy_lander, godaddy_checkout, sedo_direct, dynadot_direct, namecheap, spaceship_direct, gname, namesilo, unstoppable_direct, wise, email, atom_assisted, godaddy, sedo, dynadot, spaceship, unstoppable, bank_transfer, other","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+Only used if theme appearance = custom
+One of: disabled, dynamic, light, dark","(inherit) = Inherit from account settings
+(disabled) = Disabled
+Integer between 0 and 360, inclusive","(inherit) = Inherit from account settings
+One of: default, dynamic, light, dark, classic, modernWhite, custom","(inherit) = Inherit from account settings
+Only used if theme appearance = custom
+One of: disabled, solid, gradient","(inherit) = Inherit from account settings
+Only used if theme appearance = custom
+One of: disabled, dynamic, light, dark, standard","(inherit) = Inherit from account settings
+Only used if theme appearance = custom
+One of: disabled, color, gray, whiteBlack","(inherit) = Inherit from account settings
+One of: solid, gradient, image","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+(disabled) = Disabled
+HTML","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+(disabled) = Disabled
+HTML","(inherit) = Inherit from account settings
+(disabled) = Disabled
+JSON array of MX records, e.g. [[10, ""mx1.invalid.""], [20, ""mx2.invalid.""]]","(inherit) = Inherit from account settings
+(disabled) = Disabled
+JSON object of TXT records, e.g. {"""": [""google-site-verification=foobar""], ""_dmarc"": [""v=DMARC1; p=reject""]}"". Each record can also be an object with {""value"": ""..."", ""note"": ""...""} to round-trip the optional owner note.","(inherit) = Inherit from account settings
+(disabled) = Disabled
+JSON object of CNAME records, e.g. {""fm1._domainkey"": ""fm3.@.dkim.fmhosted.com""}""","(inherit) = Inherit from account settings
+(disabled) = Disabled
+Google Analytics tracking ID, e.g. GT-12345678-9","(inherit) = Inherit from account settings
+(disabled) = Disabled
+Fathom Analytics tracking ID","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+Comma-delimited list or JSON array of image URLs, e.g. [""https://host.example/image1.png"",""https://host.example/image2.png""]","(inherit) = Inherit from account settings
+One of: vertical, horizontal, dynamic, full_header","(disabled) = Disabled
+Integer greater than 0","(disabled) = Disabled
+Text","(inherit) = Inherit from account settings
+(disabled) = Disabled
+Umami Analytics website ID","(inherit) = Inherit from account settings
+(disabled) = Disabled
+JSON object with projectId and securityCode, e.g. {""projectId"":""1234567"",""securityCode"":""abc123def456""}","(inherit) = Inherit from account settings
+One of: always, when_priced, never","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+(disabled) = Disabled
+Text","(inherit) = Inherit from account settings
+(disabled) = Disabled
+Text","(inherit) = Inherit from account settings
+(disabled) = Disabled
+Text","Comma-separated category names, e.g. Adult, Crypto & Web3.
+Unrecognized names are added as your own custom categories.","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+One of: domain, lander, website
+domain: the domain itself; lander: its NamePros lander; website: its page on your portfolio website
+TRUE and FALSE still work, as lander and domain","(inherit) = Inherit from account settings
+Integer; lower numbers appear first in the portfolio","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+One of: for_sale, promote_only, unlisted","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled","(inherit) = Inherit from account settings
+One of: circle, waves, beams, blobs, aurora, bokeh, facets, rings, liquid, random",Set automatically; changes here are ignored,Set automatically; changes here are ignored,"(inherit) = Inherit from account settings
+(disabled) = Disabled
+Integer between 1 and 100, inclusive","(inherit) = Inherit from account settings
+Used when a domain has both prices and both percentages are on
+One of: bin, target","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled
+Shows only on domains whose Masked redirect is TRUE","(inherit) = Inherit from account settings
+TRUE = Enabled
+FALSE = Disabled"

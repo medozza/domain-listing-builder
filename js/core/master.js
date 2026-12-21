@@ -1,7 +1,7 @@
 // The master domain list: reading it from a spreadsheet or pasted text, merging it
 // into what is already saved (never deleting anything), and writing it back out.
 import { FIELDS, FIELD, guessField, isCustom, customId, toStatus, toSaleType } from "./fields.js";
-import { detectHeaderRow } from "./template.js";
+import { detectHeaderRow, subRowsAfter } from "./template.js";
 import { domainKey, domainDisplay, num, str, truthy, norm } from "./util.js";
 
 const PER_MK = { include: "inc", price: "price", "minimum offer": "min", "listing url": "url" };
@@ -36,7 +36,8 @@ export function planImport(grid, profiles = [], customNames = []) {
     if (seen.has(c.target)) c.target = c.header ? customId(c.header) : "";
     seen.add(c.target);
   }
-  return { headerRow, cols };
+  // a second header row of column notes (NamePros' exports) is not data
+  return { headerRow, cols, skip: subRowsAfter(grid, headerRow).length };
 }
 
 function convert(field, v) {
@@ -60,13 +61,14 @@ export function mergeImport(grid, plan, existing, opts = {}) {
   if (!domCol) throw new Error("Choose which column holds the domain names.");
   const out = new Map();
   const res = { added: 0, updated: 0, unchanged: 0, invalid: [], repeated: [] };
-  const rows = grid.slice(plan.headerRow);
+  const skip = plan.skip || 0;
+  const rows = grid.slice(plan.headerRow + skip);
   rows.forEach((row, n) => {
     const text = str(row[domCol.i]);
     if (!text && row.every((c) => !str(c))) return;
     if (/^#/.test(text)) return;
     const key = domainKey(text);
-    if (!key) { res.invalid.push({ row: plan.headerRow + n + 1, text }); return; }
+    if (!key) { res.invalid.push({ row: plan.headerRow + skip + n + 1, text }); return; }
     if (out.has(key)) res.repeated.push(key);
     const base = out.get(key) || structuredClone(existing.get(key) || { key, domain: domainDisplay(text), x: {}, mk: {} });
     const before = JSON.stringify(base);
