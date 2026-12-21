@@ -344,6 +344,12 @@ test("Aftermarket.com Domainio CSV", async () => {
   assert.equal(cell(2, "Notes"), "");
 });
 
+test("Fruits CSV: 0 for offers-only names", async () => {
+  const { profile } = presetProfile("fruits");
+  const f = await renderFile(buildExport(profile, DOMAINS, { settings: SETTINGS }), null, new Date(2026, 11, 21));
+  assert.equal(f.data, "Domain,Price,Currency,Pricing,Comment\nAgentIntranet.com,7500,USD,,\nJouleOS.com,0,USD,,\nZinaty.com,2500,USD,,");
+});
+
 test("only changes since the last file", () => {
   const { profile } = presetProfile("afternic");
   const first = buildExport(profile, DOMAINS, { settings: SETTINGS });

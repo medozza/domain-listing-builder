@@ -1,0 +1,5 @@
+Domain,Price,Currency,Pricing,Comment
+example.com,1234,USD,net,"Domain with a net price in $"
+example.co.uk,0,GBP,net,"Domain wich accepts net offers in £"
+example.de,3456,EUR,gross,"Domain with a gross price in €"
+example.eu,1100,EUR,,"Domain with a price in €. Net/gross is inherited from the account"

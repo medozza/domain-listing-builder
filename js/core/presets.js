@@ -237,6 +237,22 @@ export const PRESETS = [
     removal: { enabled: false, cols: {} },
     notes: "In Aftermarket.com: Add Domains, Bulk Import, upload this file, match the columns (the names are the same as their template), then Import, and Refresh to load registrar and nameserver details. Only the listing columns are filled; headline, portfolio, custom links, analytics, redirect, purchase and sale columns are left empty. Their help page doesn't say whether an empty cell clears a value on a domain that's already there, so check one domain after your first import. Allow Offers is 1 unless the sale type is Buy now; Groups use | between names. Remove sold names in your Aftermarket.com dashboard.",
   },
+  {
+    id: "fruits", name: "Fruits",
+    blurb: "Fruits.co import CSV: price (0 = offers), currency, net or gross.",
+    out: "csv", csv: { bom: false, eol: "\n" },
+    lists: { 3: ["net", "gross"] },
+    cols: [
+      field("domain", { req: true }),
+      // Fruits' example: a price of 0 means the domain takes offers
+      money("price", { def: "0" }),
+      field("currency"),
+      blank(),
+      blank(),
+    ],
+    removal: { enabled: false, cols: {} },
+    notes: "Price 0 means the domain takes offers (Fruits' own example), so names with no buy now price go in as 0. Pricing is left empty so your Fruits account's net or gross setting applies; set it to net or gross under Columns to fix it per file. Comment is left empty. Currency comes from your list (USD, EUR, GBP…). Remove sold names in your Fruits account.",
+  },
 ];
 
 /** A full profile for a preset, ready to save. */

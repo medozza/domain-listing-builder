@@ -1973,5 +1973,68 @@ export const PRESET_DATA = {
    "notes": []
   },
   "b64": "RG9tYWluLFByaWNlLEZsb29yIFByaWNlLEFsbG93IE9mZmVycyxNaW4gT2ZmZXIsQWxsb3cgSW5zdGFsbG1lbnRzLE1heCBJbnN0YWxsbWVudHMsQ3VycmVuY3ksR3JvdXBzLEhlYWRsaW5lLERlc2NyaXB0aW9uLFNob3cgaW4gUG9ydGZvbGlvLENvbnRhY3QgRW1haWwsQ3VzdG9tIEJ1eSBVcmwsQ3VzdG9tIEJ1eSBMYWJlbCxDdXN0b20gQ29udGFjdCBVcmwsQ3VzdG9tIENvbnRhY3QgTGFiZWwsR0EgVGFnLFJlZGlyZWN0IFVSTCxQdXJjaGFzZSBEYXRlLFB1cmNoYXNlIFByaWNlLFJlbmV3YWwgUHJpY2UsU29sZCBEYXRlLFNvbGQgUHJpY2UsU29sZCBOZXQsTm90ZXMKRG9tYWluRm9yU2FsZS5vcmcsMTAwMDAsODAwMCwxLDUwMDAsMSw2MCxVU0QsUHJlbWl1bXxCcmFuZGFibGUsIntkb21haW59IGlzIGZvciBzYWxlISIsIkV2ZXJ5IGdyZWF0IGlkZWEgZGVzZXJ2ZXMgYSBncmVhdCBkb21haW4uIiwxLGJyb2tlckBkb21haW4uY29tLCJodHRwczovL3N0cmlwZS5jb20vYnV5L3tkb21haW59IiwiQnV5IHdpdGggU3RyaXBlIiwiaHR0cHM6Ly9icm9rZXIuY29tL2Zvcm0ve2RvbWFpbn0iLCJQcmljZSBSZXF1ZXN0IiwiVUEtMDAwMDAwMDAtMCIsImh0dHBzOi8vZGFuLmNvbS9idXktZG9tYWluL3tkb21haW59IiwyMDE0LTAxLTAxLDguOTUsOS45NSwsLCwiU29tZSBub3RlcyBhYm91dCB0aGlzIGRvbWFpbi4iClNvbGREb21haW4ub3JnLCwsLCwsLEVVUiwsLCwsLCwsLCwsLDIwMTQtMDEtMDEsOC45NSw5Ljk1LDIwMjEtMDktMDEsNTAwMCw0MDAwLjg5LCJTb2xkIHZpYSBFc2Nyb3cuY29tLiIK"
+ },
+ "fruits": {
+  "template": {
+   "file": "fruits-import.csv",
+   "kind": "csv",
+   "sheet": "",
+   "sheets": [],
+   "headerRow": 1,
+   "cols": [
+    {
+     "i": 0,
+     "letter": "A",
+     "header": "Domain",
+     "raw": "Domain",
+     "sample": "example.com",
+     "list": null
+    },
+    {
+     "i": 1,
+     "letter": "B",
+     "header": "Price",
+     "raw": "Price",
+     "sample": "1234",
+     "list": null
+    },
+    {
+     "i": 2,
+     "letter": "C",
+     "header": "Currency",
+     "raw": "Currency",
+     "sample": "USD",
+     "list": null
+    },
+    {
+     "i": 3,
+     "letter": "D",
+     "header": "Pricing",
+     "raw": "Pricing",
+     "sample": "net",
+     "list": null
+    },
+    {
+     "i": 4,
+     "letter": "E",
+     "header": "Comment",
+     "raw": "Comment",
+     "sample": "Domain with a net price in $",
+     "list": null
+    }
+   ],
+   "exampleRows": 4,
+   "subRows": [],
+   "preamble": [],
+   "csv": {
+    "delimiter": ",",
+    "bom": false,
+    "eol": "\n",
+    "quoteHeader": false,
+    "endsWithNewline": false
+   },
+   "notes": []
+  },
+  "b64": "RG9tYWluLFByaWNlLEN1cnJlbmN5LFByaWNpbmcsQ29tbWVudApleGFtcGxlLmNvbSwxMjM0LFVTRCxuZXQsIkRvbWFpbiB3aXRoIGEgbmV0IHByaWNlIGluICQiCmV4YW1wbGUuY28udWssMCxHQlAsbmV0LCJEb21haW4gd2ljaCBhY2NlcHRzIG5ldCBvZmZlcnMgaW4gwqMiCmV4YW1wbGUuZGUsMzQ1NixFVVIsZ3Jvc3MsIkRvbWFpbiB3aXRoIGEgZ3Jvc3MgcHJpY2UgaW4g4oKsIgpleGFtcGxlLmV1LDExMDAsRVVSLCwiRG9tYWluIHdpdGggYSBwcmljZSBpbiDigqwuIE5ldC9ncm9zcyBpcyBpbmhlcml0ZWQgZnJvbSB0aGUgYWNjb3VudCI="
  }
 };
