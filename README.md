@@ -7,7 +7,7 @@ Every marketplace wants a different file: Afternic a 12-column CSV saved from it
 ## What it does
 
 - **Domains**: import your list from any CSV or Excel file (a Deqo export, a registrar export, your own sheet) or paste it. Columns are matched by name. Importing never deletes anything. You can edit domains one at a time or in bulk, with undo.
-- **Marketplaces**: seven ready-made presets, built from the marketplaces' own template files:
+- **Marketplaces**: eight ready-made presets, built from the marketplaces' own template files:
 
   | Preset | File it makes | Notes |
   |---|---|---|
@@ -18,6 +18,7 @@ Every marketplace wants a different file: Afternic a 12-column CSV saved from it
   | Deqo | Portfolio import CSV | Sends every domain (Own / Sold / Dropped). USD only, Buy Now Price at least $95, tags joined with `;`. No Notes column: each Deqo import adds notes again. Leave Estimated Value Source on None unless you want an appraisal saved. |
   | PerfectDomains | CSV: domain, desired price, min offer | `#` header kept, LF line endings. |
   | Daaz | CSV with price, min offer, currency, category | Currency in lower case. |
+  | DomainAgents | CSV, no header: domain, Buy It Now price (USD) | Name alone when there is no price. Portfolio and default minimum offer are chosen on the upload page. |
 
   Any other marketplace: drop its template (CSV, XLSX or XLTX) on the Marketplaces screen. The app finds the header row, the columns, the example rows and any dropdown values, guesses each column's source, and you adjust it once.
 - **Column rules**: a field from your list, a fixed value (`{domain}` works), or empty, plus a format (number without separators, Y/N, yes/no, lower case and others), value translation (for example "Buy now or offer" becomes `Bin/Offer`), "only for buy now / offer listings", a default for empty cells, and warnings for missing values, limits and values the template's dropdowns don't allow.

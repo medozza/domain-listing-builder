@@ -112,6 +112,14 @@ export const PRESETS = [
     removal: { enabled: false, cols: {} },
     notes: "Daaz's sample writes the currency in lower case (usd). Category must be one of Daaz's own category names; Theme and Summary are left blank so Daaz keeps its defaults.",
   },
+  {
+    id: "domainagents", name: "DomainAgents",
+    blurb: "CSV or TXT, no header: domain, Buy It Now price (USD).",
+    out: "csv", csv: { bom: false, eol: "\n", trimTrailing: true }, currency: "USD",
+    cols: [field("domain", { req: true }), money("price", { when: "bin" })],
+    removal: { enabled: false, cols: {} },
+    notes: "On DomainAgents' Upload Domains page (Upload A CSV File), choose the portfolio and the Default Minimum Offer there: the file only carries each domain and its Buy It Now price in USD. Domains without a price go in as the name alone. Remove sold names under Manage Domains.",
+  },
 ];
 
 /** A full profile for a preset, ready to save. */

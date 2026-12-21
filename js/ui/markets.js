@@ -252,6 +252,7 @@ function editor() {
         <label class="f"><span>Line endings</span><select data-chg="edCsv" data-k="eol"><option value="crlf" ${csv.eol === "\r\n" ? "selected" : ""}>Windows (CRLF)</option><option value="lf" ${csv.eol === "\n" ? "selected" : ""}>Unix (LF)</option></select></label>
         <label class="chk"><input type="checkbox" data-chg="edCsv" data-k="bom" ${csv.bom ? "checked" : ""}> Start with a BOM (helps Excel show accents; some uploaders reject it)</label>
         <label class="chk"><input type="checkbox" data-chg="edCsv" data-k="trailingNewline" ${csv.trailingNewline !== false ? "checked" : ""}> End with a line break</label>
+        <label class="chk"><input type="checkbox" data-chg="edCsv" data-k="trimTrailing" ${csv.trimTrailing ? "checked" : ""}> Drop empty cells at the end of a row</label>
         ${t.headerRow > 1 ? `<label class="chk"><input type="checkbox" data-chg="edCsv" data-k="keepAbove" ${csv.keepAbove ? "checked" : ""}> Keep the template's lines above the header</label>` : ""}
       </div>` : ""}
     </div>

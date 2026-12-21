@@ -116,7 +116,7 @@ function emptyState() {
     </div>
     <ol class="steps">
       <li><b class="num">1</b><div><b>Import your domains</b><p class="muted">Domain, price, minimum offer, status and any extra columns.</p></div></li>
-      <li><b class="num">2</b><div><b>Add your marketplaces</b><p class="muted">Afternic, Sedo, Atom, Saw.com, Deqo, PerfectDomains and Daaz are ready to add; any other template can be mapped once.</p></div></li>
+      <li><b class="num">2</b><div><b>Add your marketplaces</b><p class="muted">Afternic, Sedo, Atom, Saw.com, Deqo, PerfectDomains, Daaz and DomainAgents are ready to add; any other template can be mapped once.</p></div></li>
       <li><b class="num">3</b><div><b>Download the files</b><p class="muted">One click makes every marketplace's upload file, or only what changed.</p></div></li>
       <li><div></div><div><button type="button" class="btn link" data-act="downloadBlank">Download a blank master template (.xlsx)</button></div></li>
     </ol>

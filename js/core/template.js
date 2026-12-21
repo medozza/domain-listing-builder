@@ -12,7 +12,7 @@ export function detectHeaderRow(grid) {
   if (first < 0) return 0;
   const firstCell = str(top[first].find((c) => str(c)));
   // a file whose first line already holds data (like Atom's) has no header row
-  if (domainKey(firstCell) && !/^domain/i.test(firstCell)) return 0;
+  if (domainKey(firstCell)) return 0;
   let best = first, score = -1;
   top.forEach((r, i) => {
     const cells = r.map(str).filter(Boolean);

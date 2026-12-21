@@ -221,6 +221,17 @@ test("Daaz CSV", async () => {
   assert.equal(lines[1], "AgentIntranet.com,7500,100,usd,,,,");
 });
 
+test("DomainAgents: no header, name alone when there is no price", async () => {
+  const { profile } = presetProfile("domainagents");
+  const b = buildExport(profile, DOMAINS, { settings: SETTINGS });
+  const f = await renderFile(b, null, new Date(2026, 11, 21));
+  assert.equal(f.data, "AgentIntranet.com,7500\nJouleOS.com\nZinaty.com,2500\n");
+  const t = await analyzeTemplate("da.csv", await tpl("domainagents.csv"));
+  assert.equal(t.headerRow, 0); // "domain1.com" is data, not a header
+  const eur = buildExport(profile, [{ ...DOMAINS[0], currency: "EUR" }], { settings: SETTINGS });
+  assert.ok(eur.rows[0].issues.some((i) => /takes USD only/.test(i.msg)));
+});
+
 test("only changes since the last file", () => {
   const { profile } = presetProfile("afternic");
   const first = buildExport(profile, DOMAINS, { settings: SETTINGS });

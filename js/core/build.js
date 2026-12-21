@@ -198,7 +198,9 @@ export async function renderFile(built, templateBytes, when = new Date()) {
   const pad = (r) => Array.from({ length: width }, (_, i) => (r[i] == null ? "" : r[i]));
   const header = t.headerRow ? t.cols.map((col) => col.raw) : null;
   const above = c.keepAbove && t.preamble?.length ? t.preamble.map(pad) : [];
-  const body = all.map((r) => r.cells.map((v) => (typeof v === "number" ? plainNumber(v) : v)));
+  let body = all.map((r) => r.cells.map((v) => (typeof v === "number" ? plainNumber(v) : v)));
+  // some uploaders want "domain.com" rather than "domain.com," when the later cells are empty
+  if (c.trimTrailing) body = body.map((r) => { const x = [...r]; while (x.length > 1 && (x[x.length - 1] === "" || x[x.length - 1] == null)) x.pop(); return x; });
   let text;
   if (above.length) {
     const top = toCSV(null, above, { delimiter: c.delimiter, eol: c.eol, trailingNewline: true });

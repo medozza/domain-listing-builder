@@ -672,5 +672,43 @@ export const PRESET_DATA = {
    "notes": []
   },
   "b64": "RG9tYWluLFByaWNlLCJNaW4uIE9mZmVyIixDdXJyZW5jeSxDYXRlZ29yeSxUaGVtZSxEZXNjcmlwdGlvbixTdW1tYXJ5CnNrdWxsY2FuZHkuY29tLDEwMDAsNTAwLHVzZCxBY2NvdW50YW5jeSxDbGFzc2ljIENlbnRlciwiU2FtcGxlIGRlc2NyaXB0aW9uIiwiU2FtcGxlIHN1bW1hcnkiCg=="
+ },
+ "domainagents": {
+  "template": {
+   "file": "domainagents.csv",
+   "kind": "csv",
+   "sheet": "",
+   "sheets": [],
+   "headerRow": 0,
+   "cols": [
+    {
+     "i": 0,
+     "letter": "A",
+     "header": "Column A",
+     "raw": "",
+     "sample": "domain1.com",
+     "list": null
+    },
+    {
+     "i": 1,
+     "letter": "B",
+     "header": "Column B",
+     "raw": "",
+     "sample": "12345",
+     "list": null
+    }
+   ],
+   "exampleRows": 2,
+   "preamble": [],
+   "csv": {
+    "delimiter": ",",
+    "bom": false,
+    "eol": "\n",
+    "quoteHeader": false,
+    "endsWithNewline": true
+   },
+   "notes": []
+  },
+  "b64": "ZG9tYWluMS5jb20sMTIzNDUKZG9tYWluMi5jb20sMTIzNDUK"
  }
 };

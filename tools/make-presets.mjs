@@ -12,6 +12,7 @@ const FILES = {
   deqo: "deqo-portfolio-import.csv",
   perfectdomains: "perfectdomains.csv",
   daaz: "daaz.csv",
+  domainagents: "domainagents.csv",
 };
 const out = {};
 for (const [id, file] of Object.entries(FILES)) {
