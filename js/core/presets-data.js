@@ -2147,5 +2147,122 @@ export const PRESET_DATA = {
    "notes": []
   },
   "b64": "ZG9tYWluLGN1cnJlbmN5LGJ1eV9ub3csbWluX29mZmVyLHJlbnRfZW5hYmxlZCxyZW50LGxlYXNlX2JlZm9yZV9vd25fZW5hYmxlZCxsZWFzZV9iZWZvcmVfb3duX21pbl9tb250aHMsbGVhc2VfYmVmb3JlX293bl9tYXhfbW9udGhzLGN1c3RvbV9kaXNwbGF5X25hbWUsYWN0aW9uCmV4YW1wbGUuY29tLEVVUiw0MDAsOTkseWVzLDEwMCx5ZXMsMiw0LEV4YW1wbGUuY29tLHVwc2VydApleGFtcGxlMi5jb20sR0JQLCw5OSxubywsbm8sLCwsdXBzZXJ0CmV4YW1wbGUzLmNvbSwsLCwsLCwsLCxkZWxldGU="
+ },
+ "namegulf": {
+  "template": {
+   "file": "namegulf-paste.txt",
+   "kind": "csv",
+   "sheet": "",
+   "sheets": [],
+   "headerRow": 0,
+   "cols": [
+    {
+     "i": 0,
+     "letter": "A",
+     "header": "Column A",
+     "raw": "",
+     "sample": "example.com",
+     "list": null
+    }
+   ],
+   "exampleRows": 2,
+   "subRows": [],
+   "preamble": [],
+   "csv": {
+    "delimiter": ",",
+    "bom": false,
+    "eol": "\n",
+    "quoteHeader": false,
+    "endsWithNewline": true
+   },
+   "notes": []
+  },
+  "b64": "ZXhhbXBsZS5jb20KZXhhbXBsZS5uZXQK"
+ },
+ "gname": {
+  "template": {
+   "file": "gname-paste.txt",
+   "kind": "csv",
+   "sheet": "",
+   "sheets": [],
+   "headerRow": 0,
+   "cols": [
+    {
+     "i": 0,
+     "letter": "A",
+     "header": "Column A",
+     "raw": "",
+     "sample": "gname.com",
+     "list": null
+    },
+    {
+     "i": 1,
+     "letter": "B",
+     "header": "Column B",
+     "raw": "",
+     "sample": "888",
+     "list": null
+    },
+    {
+     "i": 2,
+     "letter": "C",
+     "header": "Column C",
+     "raw": "",
+     "sample": "Premium domain",
+     "list": null
+    },
+    {
+     "i": 3,
+     "letter": "D",
+     "header": "Column D",
+     "raw": "",
+     "sample": "500",
+     "list": null
+    }
+   ],
+   "exampleRows": 1,
+   "subRows": [],
+   "preamble": [],
+   "csv": {
+    "delimiter": "|",
+    "bom": false,
+    "eol": "\n",
+    "quoteHeader": false,
+    "endsWithNewline": true
+   },
+   "notes": []
+  },
+  "b64": "Z25hbWUuY29tfDg4OHxQcmVtaXVtIGRvbWFpbnw1MDAK"
+ },
+ "fourcn": {
+  "template": {
+   "file": "4cn-paste.txt",
+   "kind": "csv",
+   "sheet": "",
+   "sheets": [],
+   "headerRow": 0,
+   "cols": [
+    {
+     "i": 0,
+     "letter": "A",
+     "header": "Column A",
+     "raw": "",
+     "sample": "example.com",
+     "list": null
+    }
+   ],
+   "exampleRows": 2,
+   "subRows": [],
+   "preamble": [],
+   "csv": {
+    "delimiter": ",",
+    "bom": false,
+    "eol": "\n",
+    "quoteHeader": false,
+    "endsWithNewline": true
+   },
+   "notes": []
+  },
+  "b64": "ZXhhbXBsZS5jb20KZXhhbXBsZS5uZXQK"
  }
 };

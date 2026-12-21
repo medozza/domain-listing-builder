@@ -13,7 +13,7 @@ const E = () => S().ui.editing; // { p: draft profile, bytes, isNew, dirty, diff
 export function init(app) {
   A = app;
   Object.assign(app.ACT, { addPreset, pickTemplate, editMk, dupMk, removeMk, resetTracking, edSave, edCancel, edReplace, edValues, mapSave, edPreview });
-  Object.assign(app.CHG, { tplFile, tplReplace, edName, edSheet, edHeaderRow, colSrc, colFixed, colFmt, colWhen, colDef, colReq, colLim, edSelect, edOnlyField, edOnlyText, edAdjust, edRound, edCurrency, edOut, edCsv, edFileName, edRemOn, edRemVal, edNotes });
+  Object.assign(app.CHG, { tplFile, tplReplace, edName, edSheet, edHeaderRow, colSrc, colFixed, colFmt, colWhen, colDef, colReq, colLim, edSelect, edOnlyField, edOnlyText, edAdjust, edRound, edCurrency, edOut, edBatch, edCsv, edFileName, edRemOn, edRemVal, edNotes });
   app.DROP.template = (files) => newFromFile(files[0]);
 }
 
@@ -37,7 +37,7 @@ export function render() {
         <div><b class="num">${n}</b><div class="muted small">domains go here</div></div>
         <div>
           <h3>${esc(p.name)}</h3>
-          <p class="meta">${p.out === "xlsx" ? "Excel file" : "CSV file"} · ${p.cols.length} columns, ${mapped} filled · template ${esc(p.template.file)}${h ? ` · last file ${esc(h.at)}` : " · no file made yet"}</p>
+          <p class="meta">${p.out === "xlsx" ? "Excel file" : p.out === "paste" ? `Text to paste${p.batch ? `, ${p.batch} a time` : ""}` : "CSV file"} · ${p.cols.length} columns, ${mapped} filled · template ${esc(p.template.file)}${h ? ` · last file ${esc(h.at)}` : " · no file made yet"}</p>
           <div class="btns">
             <button type="button" class="btn" data-act="editMk" data-id="${esc(p.id)}">Edit columns and rules</button>
             <button type="button" class="btn quiet" data-act="dupMk" data-id="${esc(p.id)}">Duplicate</button>
@@ -248,10 +248,15 @@ function editor() {
     <div class="section">
       <h2>File</h2>
       <div class="grid2">
-        <label class="f"><span>File type</span><select data-chg="edOut"><option value="csv">CSV</option>${isX ? `<option value="xlsx" ${p.out === "xlsx" ? "selected" : ""}>Excel (the template filled in)</option>` : ""}</select></label>
+        <label class="f"><span>File type</span><select data-chg="edOut"><option value="csv">CSV</option>${isX ? `<option value="xlsx" ${p.out === "xlsx" ? "selected" : ""}>Excel (the template filled in)</option>` : ""}<option value="paste" ${p.out === "paste" ? "selected" : ""}>Text to paste (for sites with a paste box)</option></select></label>
+        ${p.out === "paste" ? `<label class="f"><span>Lines per batch (0 = all)</span><input type="number" min="0" data-chg="edBatch" value="${esc(p.batch ?? 0)}"></label>` : ""}
         <label class="f"><span>File name ({name}, {date})</span><input data-chg="edFileName" value="${esc(p.fileName || "{name} {date}")}"></label>
       </div>
       ${isX && t.saysCsv && p.out === "xlsx" ? `<p class="warnbox small" style="margin-top:10px">The template's own instructions say to upload a CSV.</p>` : ""}
+      ${p.out === "paste" ? `<div class="grid2" style="margin-top:10px">
+        <label class="f"><span>Between fields on a line</span><select data-chg="edCsv" data-k="delimiter">${[["|", "| (pipe)"], [",", "Comma"], [";", "Semicolon"], ["\t", "Tab"], [" ", "Space"]].map(([v, l]) => `<option value="${esc(v)}" ${(csv.delimiter || ",") === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        <p class="hint" style="align-self:end">No header and no quotes. Empty fields at the end of a line are dropped.</p>
+      </div>` : ""}
       ${p.out === "csv" ? `<div class="grid2" style="margin-top:10px">
         <label class="f"><span>Separator</span><select data-chg="edCsv" data-k="delimiter">${[[",", "Comma"], [";", "Semicolon"], ["\t", "Tab"], ["|", "Pipe"]].map(([v, l]) => `<option value="${esc(v)}" ${csv.delimiter === v ? "selected" : ""}>${l}</option>`).join("")}</select></label>
         <label class="f"><span>Line endings</span><select data-chg="edCsv" data-k="eol"><option value="crlf" ${csv.eol === "\r\n" ? "selected" : ""}>Windows (CRLF)</option><option value="lf" ${csv.eol === "\n" ? "selected" : ""}>Unix (LF)</option></select></label>
@@ -314,6 +319,7 @@ function edAdjust(el) { E().p.adjust = { ...(E().p.adjust || {}), pct: num(el.va
 function edRound(el) { E().p.adjust = { ...(E().p.adjust || {}), round: el.value }; touch(); }
 function edCurrency(el) { E().p.currency = el.value.trim().toUpperCase(); touch(); }
 function edOut(el) { E().p.out = el.value; E().dirty = true; A.render(); }
+function edBatch(el) { E().p.batch = Math.max(0, Number(el.value) || 0); touch(); }
 function edFileName(el) { E().p.fileName = el.value.trim() || "{name} {date}"; touch(); }
 function edCsv(el) {
   const k = el.dataset.k, c = (E().p.csv = { ...(E().p.csv || {}) });

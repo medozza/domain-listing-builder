@@ -363,6 +363,23 @@ test("Nameshift CSV: upsert rows, delete for take-offs", async () => {
   ].join("\n")); // no line break at the end, like Nameshift's example
 });
 
+test("paste-box sites: NameGulf batches of 10, Gname Domain|Price|Description, 4.cn names only", async () => {
+  const many = Array.from({ length: 23 }, (_, i) => ({ key: `name${i}.com`, domain: `Name${i}.com`, status: "For sale", price: 1000 + i, x: {}, mk: {} }));
+  const ng = await renderFile(buildExport(presetProfile("namegulf").profile, many, { settings: SETTINGS }), null);
+  assert.equal(ng.batches.length, 3);
+  assert.equal(ng.batches[0].split("\n").length, 10);
+  assert.equal(ng.batches[2], "Name20.com\nName21.com\nName22.com");
+  assert.equal(ng.name.endsWith(".txt"), true);
+  const doms = [...DOMAINS, { key: "pipe.com", domain: "Pipe.com", status: "For sale", price: 900, description: "Short | sharp", x: {}, mk: {} }];
+  const gn = await renderFile(buildExport(presetProfile("gname").profile, doms, { settings: SETTINGS }), null);
+  assert.equal(gn.lines[0], "AgentIntranet.com|7500");
+  assert.equal(gn.lines[1], "JouleOS.com");
+  assert.ok(gn.lines.includes("Pipe.com|900|Short   sharp"));
+  assert.equal(gn.batches.length, 1);
+  const cn = await renderFile(buildExport(presetProfile("fourcn").profile, DOMAINS, { settings: SETTINGS }), null);
+  assert.equal(cn.data, "AgentIntranet.com\r\nJouleOS.com\r\nZinaty.com\r\n");
+});
+
 test("only changes since the last file", () => {
   const { profile } = presetProfile("afternic");
   const first = buildExport(profile, DOMAINS, { settings: SETTINGS });

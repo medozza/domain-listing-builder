@@ -9,7 +9,7 @@ const S = () => A.S;
 
 export function init(app) {
   A = app;
-  Object.assign(app.ACT, { exPreview, exOne, exZip, forgetGone, goMarkets: () => { S().ui.tab = "marketplaces"; A.render(); } });
+  Object.assign(app.ACT, { exPreview, exOne, exZip, forgetGone, exPaste, exCopy, exPasteDone, goMarkets: () => { S().ui.tab = "marketplaces"; A.render(); } });
   Object.assign(app.CHG, { exMode, pick, remPick, skipErr, exIssuesOnly });
 }
 
@@ -71,7 +71,7 @@ function card(p, b) {
     <div><b class="num">${n}</b><div class="muted small">row${n === 1 ? "" : "s"}${b.removalRows.length ? ` + ${b.removalRows.length} off sale` : ""}</div></div>
     <div>
       <h3>${esc(p.name)}</h3>
-      <p class="meta">${p.out === "xlsx" ? "Excel file" : "CSV file"}${mode === "changes" ? ` · ${newCount} new, ${n - newCount} changed, ${b.skipped.unchanged} unchanged` : ""}${b.skipped.notForSale.length ? ` · ${b.skipped.notForSale.length} not for sale` : ""}${b.skipped.optOut.length ? ` · ${b.skipped.optOut.length} turned off here` : ""}${b.skipped.blocked.length ? ` · ${b.skipped.blocked.length} on your never-export list` : ""}${b.skipped.filtered.length ? ` · ${b.skipped.filtered.length} left out because ${esc(fieldName(p.only.field))} doesn't contain “${esc(p.only.text)}”` : ""}</p>
+      <p class="meta">${p.out === "xlsx" ? "Excel file" : p.out === "paste" ? `Text to paste${p.batch ? `, ${p.batch} lines a time` : ""}` : "CSV file"}${mode === "changes" ? ` · ${newCount} new, ${n - newCount} changed, ${b.skipped.unchanged} unchanged` : ""}${b.skipped.notForSale.length ? ` · ${b.skipped.notForSale.length} not for sale` : ""}${b.skipped.optOut.length ? ` · ${b.skipped.optOut.length} turned off here` : ""}${b.skipped.blocked.length ? ` · ${b.skipped.blocked.length} on your never-export list` : ""}${b.skipped.filtered.length ? ` · ${b.skipped.filtered.length} left out because ${esc(fieldName(p.only.field))} doesn't contain “${esc(p.only.text)}”` : ""}</p>
       ${b.counts.warnings ? `<p class="red" style="margin-bottom:8px"><b>${b.counts.warnings} row${b.counts.warnings === 1 ? " needs" : "s need"} a look.</b> They stay in the file; open the preview to see why.</p>` : ""}
       ${errs ? `<div class="warnbox" style="margin-bottom:8px"><b>${errs} row${errs === 1 ? " isn't" : "s aren't"} valid.</b> <label class="chk"><input type="checkbox" data-chg="skipErr" data-pid="${esc(p.id)}" ${S().ui.skipErr[p.id] ? "checked" : ""}> Leave ${errs === 1 ? "it" : "them"} out of the file</label></div>` : ""}
       ${p.notes ? `<p class="note small" style="margin-bottom:10px">${esc(p.notes)}</p>` : ""}
@@ -83,7 +83,8 @@ function card(p, b) {
       <div class="btns">
         <label class="chk btn quiet"><input type="checkbox" data-chg="pick" data-pid="${esc(p.id)}" ${picked().has(p.id) ? "checked" : ""}> In the .zip</label>
         <button type="button" class="btn" data-act="exPreview" data-pid="${esc(p.id)}" ${n + b.removalRows.length ? "" : "disabled"}>Preview</button>
-        <button type="button" class="btn primary" data-act="exOne" data-pid="${esc(p.id)}" ${n + b.removalRows.length ? "" : "disabled"}>Download this file</button>
+        ${p.out === "paste" ? `<button type="button" class="btn primary" data-act="exPaste" data-pid="${esc(p.id)}" ${n ? "" : "disabled"}>Show text to paste</button>` : ""}
+        <button type="button" class="btn ${p.out === "paste" ? "" : "primary"}" data-act="exOne" data-pid="${esc(p.id)}" ${n + b.removalRows.length ? "" : "disabled"}>Download ${p.out === "paste" ? ".txt" : "this file"}</button>
       </div>
     </div>
   </article>`;
@@ -164,7 +165,7 @@ async function exZip() {
     const r = await saveFile(`Listings ${localDate()}.zip`, blob);
     if (r !== "saved") { A.toast("Not saved. Nothing was recorded."); return; }
     await finish(made);
-    A.toast(`Saved ${made.length} file${made.length === 1 ? "" : "s"}: ${made.map((m) => m.file.name).join(", ")}.`);
+    A.toast(`Saved ${made.length} file${made.length === 1 ? "" : "s"} in Listings ${localDate()}.zip.`);
   } catch (e) { A.toast(e.message, "error"); }
 }
 async function forgetGone(el) {
@@ -175,4 +176,35 @@ async function forgetGone(el) {
   S().sent[p.id] = sent;
   try { await S().store.saveSent(p.id, sent); } catch (e) { A.toast(e.message, "error"); }
   A.render();
+}
+
+/* ---------- text to paste (sites with a paste box instead of a file upload) ---------- */
+let pasteMade = null; // { p, made }
+async function exPaste(el) {
+  const p = A.profileById(el.dataset.pid);
+  let made;
+  try { made = (await makeFiles([p]))[0]; } catch (e) { A.toast(e.message, "error"); return; }
+  if (!made) { A.toast(`Nothing to send to ${p.name}.`); return; }
+  pasteMade = { p, made };
+  const bs = made.file.batches;
+  A.modal(`<div class="headrow"><h2>${esc(p.name)}: ${made.file.lines.length} line${made.file.lines.length === 1 ? "" : "s"}${bs.length > 1 ? ` in ${bs.length} batches` : ""}</h2><button type="button" class="btn quiet" data-act="closeModal">Close</button></div>
+    ${p.notes ? `<p class="note small">${esc(p.notes)}</p>` : ""}
+    ${bs.map((t, i) => `<div><div class="headrow" style="margin-bottom:6px"><b>${bs.length > 1 ? `Batch ${i + 1} of ${bs.length}` : "All lines"} <span class="muted small">(${t.split("\n").length} lines)</span></b><button type="button" class="btn" data-act="exCopy" data-i="${i}">Copy</button></div>
+      <textarea id="pb${i}" readonly rows="${Math.min(10, t.split("\n").length + 1)}" class="mono" style="font-size:14px">${esc(t)}</textarea></div>`).join("")}
+    <div class="btns"><button type="button" class="btn primary" data-act="exPasteDone">I've pasted them: record it</button><button type="button" class="btn quiet" data-act="closeModal">Close without recording</button></div>
+    <p class="hint">Recording adds this to History and to change tracking, like a downloaded file.</p>`, { wide: true });
+}
+async function exCopy(el) {
+  const box = document.getElementById("pb" + el.dataset.i);
+  if (!box) return;
+  try { await navigator.clipboard.writeText(box.value); el.textContent = "Copied"; }
+  catch { box.focus(); box.select(); el.textContent = "Selected: press Ctrl+C"; }
+}
+async function exPasteDone() {
+  if (!pasteMade) return;
+  const { made } = pasteMade;
+  A.closeModal();
+  await finish([made]);
+  A.toast(`Recorded ${made.file.lines.length} lines for ${made.p.name}.`);
+  pasteMade = null;
 }

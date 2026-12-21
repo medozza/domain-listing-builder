@@ -217,6 +217,20 @@ export async function renderFile(built, templateBytes, when = new Date()) {
   const t = p.template;
   const all = [...built.rows.filter((r) => !r.skip), ...built.removalRows];
   const base = safeFileName(String(p.fileName || "{name} {date}").replace(/\{name\}/g, p.name).replace(/\{date\}/g, localDate(when)));
+  if (p.out === "paste") {
+    // one line per domain for sites with a paste box: no header, no quoting
+    const sep = p.csv?.delimiter || ",";
+    const clean = (v) => String(typeof v === "number" ? plainNumber(v) : v ?? "").split(sep).join(" ").replace(/[\r\n\t]+/g, " ").trim();
+    const lines = all.map((r) => {
+      const x = r.cells.map(clean);
+      while (x.length > 1 && x[x.length - 1] === "") x.pop();
+      return x.join(sep);
+    });
+    const size = Number(p.batch) > 0 ? Number(p.batch) : lines.length || 1;
+    const batches = [];
+    for (let i = 0; i < lines.length; i += size) batches.push(lines.slice(i, i + size).join("\n"));
+    return { name: base + ".txt", data: lines.join("\r\n") + (lines.length ? "\r\n" : ""), type: "txt", batches, lines };
+  }
   if (p.out === "xlsx") {
     if (!templateBytes) throw new Error(`${p.name}: the template file is missing. Upload it again in Marketplaces.`);
     const keep = p.csv?.keepBelow !== false ? (t.subRows?.length || 0) : 0;

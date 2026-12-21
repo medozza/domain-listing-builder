@@ -21,6 +21,9 @@ const FILES = {
   aftermarket: "aftermarket-domainio.csv",
   fruits: "fruits-import.csv",
   nameshift: "nameshift-import.csv",
+  namegulf: "namegulf-paste.txt",
+  gname: "gname-paste.txt",
+  fourcn: "4cn-paste.txt",
 };
 const out = {};
 for (const [id, file] of Object.entries(FILES)) {

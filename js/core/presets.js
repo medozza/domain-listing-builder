@@ -271,6 +271,35 @@ export const PRESETS = [
     removalByHeader: { action: "delete" },
     notes: "Drag the file into Nameshift's Import box. Each row is upserted (added or updated); a domain you tick under Take off sale gets action = delete. The domain goes in lower case and custom_display_name keeps your capitals. Rent and the lease-before-own minimum months are left empty. Nameshift's help page doesn't document this format, so check a couple of domains after the first import.",
   },
+  {
+    id: "namegulf", name: "NameGulf",
+    blurb: "Paste box: one domain per line, 10 at a time.",
+    out: "paste", batch: 10, csv: {}, labels: ["Domain"],
+    cols: [field("domain", { req: true })],
+    removal: { enabled: false, cols: {} },
+    notes: "NameGulf has no file upload: in Domains, Add Domains, paste one batch of up to 10 domains at a time and Submit. To list them straight away, turn on “Generate content and list instantly” and choose Accept Offer with a minimum, or Domain Inquiry; prices and details can be set later under Manage Listing.",
+  },
+  {
+    id: "gname", name: "Gname",
+    blurb: "Bulk List paste box: Domain|Price|Description, up to 2,000 a time.",
+    out: "paste", batch: 2000, csv: { delimiter: "|" }, labels: ["Domain", "Price", "Description", "Cost price"],
+    cols: [
+      field("domain", { req: true }),
+      money("price", { when: "bin" }),
+      field("description", { when: "bin" }),
+      blank(),
+    ],
+    removal: { enabled: false, cols: {} },
+    notes: "Gname has no file upload: Marketplace, Seller, Bulk List. Choose the sale method (Buy It Now only works for domains held at Gname), set Operation method to List for new names or Modify for price changes, paste a batch and click Next. Lines use Gname's Domain|Price|Description format; a name without a price goes in alone. Any | in a description is replaced with a space.",
+  },
+  {
+    id: "fourcn", name: "4.cn",
+    blurb: "Paste box or TXT upload: one domain per line.",
+    out: "paste", batch: 0, csv: {}, labels: ["Domain"],
+    cols: [field("domain", { req: true })],
+    removal: { enabled: false, cols: {} },
+    notes: "4.cn takes domains as text: Domain Manage, Add domain (paste the list or upload the .txt file), choose a group, accept the terms and click Add domain. Each domain must pass ownership verification first: a TXT record 4.cn-verify-<your member ID>, or nameservers NS1.4.CN and NS2.4.CN. Then Sell Domains: paste the verified names and pick the sale type (BIN, Hot Sales, Negotiation or Auction); prices are set there.",
+  },
 ];
 
 /** A full profile for a preset, ready to save. */
@@ -285,12 +314,14 @@ export function presetProfile(id) {
   const byName = (map) => Object.fromEntries(Object.entries(map || {}).map(([h, v]) => [t.cols.findIndex((c) => (c.raw || c.header).trim() === h), v]).filter(([j]) => j >= 0));
   const lists = { ...(p.lists || {}), ...byName(p.listsByHeader) };
   for (const [j, list] of Object.entries(lists)) if (t.cols[j] && !t.cols[j].list) t.cols[j].list = list;
+  (p.labels || []).forEach((l, j) => { if (t.cols[j] && !t.cols[j].raw) t.cols[j].header = l; });
   const specs = p.byHeader ? t.cols.map((c) => p.byHeader[(c.raw || c.header).trim()] || blank()) : p.cols;
   prof.cols = t.cols.map((c, j) => ({ ...specs[j], i: c.i, header: c.raw || c.header }));
   prof.csv = { ...prof.csv, ...(p.csv || {}) };
   if (!t.headerRow || t.headerRow <= 1) prof.csv.keepAbove = false;
   prof.currency = p.currency || "";
   prof.select = p.select || "forsale";
+  if (p.batch != null) prof.batch = p.batch;
   if (p.only) prof.only = clone(p.only);
   prof.removal = p.removalByHeader ? { enabled: true, cols: byName(p.removalByHeader) } : clone(p.removal);
   prof.notes = p.notes;

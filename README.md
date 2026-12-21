@@ -7,7 +7,7 @@ Every marketplace wants a different file: Afternic a 12-column CSV saved from it
 ## What it does
 
 - **Domains**: import your list from any CSV or Excel file (a Deqo export, a registrar export, your own sheet) or paste it. Columns are matched by name. Importing never deletes anything. You can edit domains one at a time or in bulk, with undo.
-- **Marketplaces**: sixteen ready-made presets, built from the marketplaces' own template files:
+- **Marketplaces**: nineteen ready-made presets, built from the marketplaces' own template files:
 
   | Preset | File it makes | Notes |
   |---|---|---|
@@ -21,6 +21,9 @@ Every marketplace wants a different file: Afternic a 12-column CSV saved from it
   | DomainAgents | CSV, no header: domain, Buy It Now price (USD) | Name alone when there is no price. Portfolio and default minimum offer are chosen on the upload page. |
   | Spaceship | SellerHub import CSV: offer minimum, buy now, LTO period, downpayment %, sale page | LTO Period only for lease-to-own domains. For Sale Page `on` (change under Columns). LF, no line break at the end. |
   | Unstoppable Domains | Bulk listing CSV (List via CSV) | Domain in lower case, Display Name with capitals; Offers Enabled from the sale type; LTO Term only for lease-to-own domains. Off sale: `For Sale = no`. |
+  | NameGulf | Text to paste: one domain per line, batches of 10 | No file upload on NameGulf: copy each batch into Add Domains. Pricing is set on the page or under Manage Listing. |
+  | Gname | Text to paste: `Domain|Price|Description`, up to 2,000 a time | Bulk List paste box. Name alone when there is no price. Buy It Now only for domains held at Gname. |
+  | 4.cn | Text to paste, or the .txt file: one domain per line | Add domain (paste or TXT upload), verify ownership (TXT record or NS1/NS2.4.CN), then Sell Domains. |
   | Nameshift | Import CSV (domain, currency, buy_now, min_offer, lease before own, display name, action) | `action = upsert`; take-off rows `action = delete`. Domain in lower case, custom_display_name with capitals. Rent left empty. |
   | Fruits | Import CSV: domain, price, currency, net/gross, comment | Price `0` for names without a buy now price (Fruits reads 0 as "takes offers"). Pricing empty = account setting. |
   | Aftermarket.com | Domainio bulk import CSV (26 columns) | Listing columns only: price, floor, Allow Offers (1/0), min offer, installments, currency, Groups (`|` between names), description. Everything else empty. |
@@ -30,6 +33,7 @@ Every marketplace wants a different file: Afternic a 12-column CSV saved from it
 
   Any other marketplace: drop its template (CSV, XLSX or XLTX) on the Marketplaces screen. The app finds the header row, the columns, the example rows and any dropdown values, guesses each column's source, and you adjust it once.
 - **Column rules**: a field from your list, a fixed value (`{domain}` works), or empty, plus a format (number without separators, Y/N, yes/no, lower case and others), value translation (for example "Buy now or offer" becomes `Bin/Offer`), "only for buy now, offer or lease-to-own domains", a default for empty cells, an optional field filter per marketplace (for example only domains whose Registrar contains Dynadot), and warnings for missing values, limits and values the template's dropdowns don't allow.
+- **Text to paste**: for sites with a paste box instead of a file upload (NameGulf, Gname, 4.cn), the app writes one line per domain in the site's format, split into batches with a Copy button each, or as a .txt file.
 - **Export**: every listing, or only new and changed ones since the last file. A preview with checks, optional "take off sale" rows where the marketplace's file supports them, and a reminder of domains that need removing by hand. Download one file or all of them as a .zip.
 - **History**: every file made, with the domains in it.
 - **Settings**: default currency, a never-export list (personal domains), backup and restore as one JSON file.
