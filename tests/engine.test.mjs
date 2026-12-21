@@ -9,6 +9,7 @@ import { planImport, mergeImport, masterTable, gridFromPaste } from "../js/core/
 import { buildExport, renderFile, nextSent, newProfile, remapRules } from "../js/core/build.js";
 import { presetProfile } from "../js/core/presets.js";
 import { readXlsx, sheetGrid, writeSimpleXlsx } from "../js/core/xlsx.js";
+import { rowIssues } from "../js/ui/dashboard.js";
 
 const OUT = new URL("../.test-out/", import.meta.url);
 await mkdir(OUT, { recursive: true });
@@ -378,6 +379,16 @@ test("paste-box sites: NameGulf batches of 10, Gname Domain|Price|Description, 4
   assert.equal(gn.batches.length, 1);
   const cn = await renderFile(buildExport(presetProfile("fourcn").profile, DOMAINS, { settings: SETTINGS }), null);
   assert.equal(cn.data, "AgentIntranet.com\r\nJouleOS.com\r\nZinaty.com\r\n");
+});
+
+test("dashboard checks: what a marketplace would refuse", () => {
+  const msgs = (d) => rowIssues(d, { currency: "USD" }).map((i) => i.level + ": " + i.msg);
+  assert.deepEqual(msgs({ status: "For sale", price: 7500, min: 100 }), []);
+  assert.deepEqual(msgs({ status: "For sale", price: 7500, min: null }), ["req: Min offer missing (Afternic requires it)"]);
+  assert.deepEqual(msgs({ status: "For sale", price: null, min: 100, sale_type: "Buy now or offer" }), ["req: Buy now price missing for a buy-now listing"]);
+  assert.deepEqual(msgs({ status: "For sale", price: 80, min: 10 }), ["req: Min offer under $20 (Afternic refuses it)", "req: Buy now under $95 (Deqo refuses it)"]);
+  assert.deepEqual(msgs({ status: "Dropped", price: null, min: null }), []);
+  assert.deepEqual(msgs({ status: "For sale", price: 500, min: 100, currency: "EUR" }), ["warn: Prices in EUR: most marketplaces take USD only"]);
 });
 
 test("only changes since the last file", () => {

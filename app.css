@@ -21,7 +21,7 @@ claude-header{display:block}
 .brand{font-stretch:112%;font-weight:800;font-size:18px;padding-bottom:10px;flex:none}
 .tabs{display:flex;gap:2px;overflow-x:auto;flex:1 1 auto;scrollbar-width:none}
 @media(max-width:760px){.tabs{order:3;flex-basis:100%;margin:0 -12px}.status-note{margin-left:auto}}
-.tabs button{appearance:none;border:0;background:none;color:var(--grey);font:600 16px "Archivo",sans-serif;padding:10px 12px 12px;min-height:44px;border-bottom:4px solid transparent;cursor:pointer;white-space:nowrap}
+.tabs button{flex:none;appearance:none;border:0;background:none;color:var(--grey);font:600 16px "Archivo",sans-serif;padding:10px 12px 12px;min-height:44px;border-bottom:4px solid transparent;cursor:pointer;white-space:nowrap}
 .tabs button[aria-current=page]{color:var(--ink);border-bottom-color:var(--red)}
 .tabs button:hover{color:var(--ink)}
 .status-note{font-size:13px;color:var(--grey);padding-bottom:10px;flex:none}

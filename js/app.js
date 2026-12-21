@@ -3,13 +3,14 @@ import { openStore } from "./store.js";
 import { PRESET_DATA } from "./core/presets-data.js";
 import { leftOut } from "./core/build.js";
 import { esc, uid, localStamp, base64FromBytes, bytesFromBase64, clone } from "./core/util.js";
+import * as Dashboard from "./ui/dashboard.js";
 import * as Domains from "./ui/domains.js";
 import * as Markets from "./ui/markets.js";
 import * as Exporter from "./ui/export.js";
 import * as History from "./ui/history.js";
 import * as Options from "./ui/options.js";
 
-const VIEWS = { domains: Domains, marketplaces: Markets, export: Exporter, history: History, options: Options };
+const VIEWS = { dashboard: Dashboard, domains: Domains, marketplaces: Markets, export: Exporter, history: History, options: Options };
 const $ = (id) => document.getElementById(id);
 
 const S = {
@@ -17,7 +18,7 @@ const S = {
   settings: { currency: "USD", blocked: [] },
   domains: new Map(), profiles: [], sent: {}, history: [],
   tpl: new Map(),
-  ui: { tab: "domains", q: "", status: "", sel: new Set(), editing: null, exportMode: "all", pick: null, rem: {}, skipErr: {} },
+  ui: { tab: "dashboard", q: "", status: "", sel: new Set(), editing: null, exportMode: "all", pick: null, rem: {}, skipErr: {} },
   undo: [],
 };
 
@@ -30,7 +31,7 @@ const app = {
 
 /* ---------- drawing ---------- */
 function render() {
-  const v = VIEWS[S.ui.tab] || Domains;
+  const v = VIEWS[S.ui.tab] || Dashboard;
   $("view").innerHTML = v.render(app);
   v.after?.(app);
   renderTabs();
@@ -118,7 +119,7 @@ function goesTo(d, p) {
 }
 
 /** Apply domain changes ([{key, after}] with after = record or null to delete), save them and allow undo. */
-async function commitDomains(changes, label, undoable = true) {
+async function commitDomains(changes, label, undoable = true, opts = {}) {
   if (S.stale) { toast("Your saved data didn't load, so changes are paused. Reload the page.", "error"); return false; }
   if (!changes.length) return true;
   const before = changes.map((c) => ({ key: c.key, rec: S.domains.has(c.key) ? clone(S.domains.get(c.key)) : null }));
@@ -128,7 +129,7 @@ async function commitDomains(changes, label, undoable = true) {
     else { S.domains.delete(c.key); S.ui.sel.delete(c.key); }
   }
   if (undoable) { S.undo.push({ label, before }); if (S.undo.length > 25) S.undo.shift(); }
-  render();
+  if (opts.render !== false) render();
   try {
     await Promise.all(changes.map((c) => (c.after ? S.store.saveDomain(S.domains.get(c.key)) : S.store.deleteDomain(c.key))));
   } catch (e) { toast("Couldn't save: " + e.message, "error"); }

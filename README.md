@@ -6,6 +6,7 @@ Every marketplace wants a different file: Afternic a 12-column CSV saved from it
 
 ## What it does
 
+- **Dashboard** (opens first): the fields every marketplace shares, edited in place. Required ones first (domain, min offer, buy now price), then sale type, status and lease to own. Each row says what a marketplace would refuse (no min offer for Afternic, min offer under $20, buy now under $95 for Deqo) or should be checked; filters for rows that need a look, no min offer or no buy now price; fill all empty min offers at once; undo.
 - **Domains**: import your list from any CSV or Excel file (a Deqo export, a registrar export, your own sheet) or paste it. Columns are matched by name. Importing never deletes anything. You can edit domains one at a time or in bulk, with undo.
 - **Marketplaces**: nineteen ready-made presets, built from the marketplaces' own template files:
 
