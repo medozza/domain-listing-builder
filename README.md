@@ -7,7 +7,7 @@ Every marketplace wants a different file: Afternic a 12-column CSV saved from it
 ## What it does
 
 - **Domains**: import your list from any CSV or Excel file (a Deqo export, a registrar export, your own sheet) or paste it. Columns are matched by name. Importing never deletes anything. You can edit domains one at a time or in bulk, with undo.
-- **Marketplaces**: ten ready-made presets, built from the marketplaces' own template files:
+- **Marketplaces**: eleven ready-made presets, built from the marketplaces' own template files:
 
   | Preset | File it makes | Notes |
   |---|---|---|
@@ -21,9 +21,10 @@ Every marketplace wants a different file: Afternic a 12-column CSV saved from it
   | DomainAgents | CSV, no header: domain, Buy It Now price (USD) | Name alone when there is no price. Portfolio and default minimum offer are chosen on the upload page. |
   | Spaceship | SellerHub import CSV: offer minimum, buy now, LTO period, downpayment %, sale page | LTO Period only for lease-to-own domains. For Sale Page `on` (change under Columns). LF, no line break at the end. |
   | Unstoppable Domains | Bulk listing CSV (List via CSV) | Domain in lower case, Display Name with capitals; Offers Enabled from the sale type; LTO Term only for lease-to-own domains. Off sale: `For Sale = no`. |
+  | Dynadot | Import Listings workbook (.xlsx), filled in place | Only domains whose Registrar field contains Dynadot, or set to Always for Dynadot. Prices written as text like Dynadot's sample. Descriptions without commas. Leave "Cancel existing listings not listed in the XLSX file" unticked. |
 
   Any other marketplace: drop its template (CSV, XLSX or XLTX) on the Marketplaces screen. The app finds the header row, the columns, the example rows and any dropdown values, guesses each column's source, and you adjust it once.
-- **Column rules**: a field from your list, a fixed value (`{domain}` works), or empty, plus a format (number without separators, Y/N, yes/no, lower case and others), value translation (for example "Buy now or offer" becomes `Bin/Offer`), "only for buy now, offer or lease-to-own domains", a default for empty cells, and warnings for missing values, limits and values the template's dropdowns don't allow.
+- **Column rules**: a field from your list, a fixed value (`{domain}` works), or empty, plus a format (number without separators, Y/N, yes/no, lower case and others), value translation (for example "Buy now or offer" becomes `Bin/Offer`), "only for buy now, offer or lease-to-own domains", a default for empty cells, an optional field filter per marketplace (for example only domains whose Registrar contains Dynadot), and warnings for missing values, limits and values the template's dropdowns don't allow.
 - **Export**: every listing, or only new and changed ones since the last file. A preview with checks, optional "take off sale" rows where the marketplace's file supports them, and a reminder of domains that need removing by hand. Download one file or all of them as a .zip.
 - **History**: every file made, with the domains in it.
 - **Settings**: default currency, a never-export list (personal domains), backup and restore as one JSON file.

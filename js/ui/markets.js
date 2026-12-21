@@ -13,7 +13,7 @@ const E = () => S().ui.editing; // { p: draft profile, bytes, isNew, dirty, diff
 export function init(app) {
   A = app;
   Object.assign(app.ACT, { addPreset, pickTemplate, editMk, dupMk, removeMk, resetTracking, edSave, edCancel, edReplace, edValues, mapSave, edPreview });
-  Object.assign(app.CHG, { tplFile, tplReplace, edName, edSheet, edHeaderRow, colSrc, colFixed, colFmt, colWhen, colDef, colReq, colLim, edSelect, edAdjust, edRound, edCurrency, edOut, edCsv, edFileName, edRemOn, edRemVal, edNotes });
+  Object.assign(app.CHG, { tplFile, tplReplace, edName, edSheet, edHeaderRow, colSrc, colFixed, colFmt, colWhen, colDef, colReq, colLim, edSelect, edOnlyField, edOnlyText, edAdjust, edRound, edCurrency, edOut, edCsv, edFileName, edRemOn, edRemVal, edNotes });
   app.DROP.template = (files) => newFromFile(files[0]);
 }
 
@@ -233,7 +233,11 @@ function editor() {
         <label class="chk"><input type="radio" name="sel" value="forsale" data-chg="edSelect" ${p.select !== "all" ? "checked" : ""}> Only domains for sale</label>
         <label class="chk"><input type="radio" name="sel" value="all" data-chg="edSelect" ${p.select === "all" ? "checked" : ""}> Every domain (for portfolio tools)</label>
       </div>
-      <p class="hint">A domain's own “Always” or “Never” for this marketplace wins over this.</p>
+      <div class="grid2" style="margin-top:10px;align-items:end">
+        <label class="f"><span>Only domains whose…</span><select data-chg="edOnlyField"><option value="">(any domain: no filter)</option>${[...FIELDS.filter((f) => f.id !== "domain").map((f) => [f.id, f.label]), ...A.customNames().map((c) => ["x:" + c, c])].map(([v, l]) => `<option value="${esc(v)}" ${p.only?.field === v ? "selected" : ""}>${esc(l)}</option>`).join("")}${p.only?.field && p.only.field.startsWith("x:") && !A.customNames().includes(p.only.field.slice(2)) ? `<option value="${esc(p.only.field)}" selected>${esc(p.only.field.slice(2))} (no data yet)</option>` : ""}</select></label>
+        <label class="f"><span>…contains</span><input data-chg="edOnlyText" value="${esc(p.only?.text || "")}" placeholder="e.g. Dynadot"></label>
+      </div>
+      <p class="hint">A domain's own “Always” or “Never” for this marketplace wins over these rules.</p>
       <div class="grid2" style="margin-top:10px">
         <label class="f"><span>Change prices by %</span><input type="number" step="0.5" data-chg="edAdjust" value="${esc(p.adjust?.pct || 0)}"></label>
         <label class="f"><span>Rounding</span><select data-chg="edRound"><option value="none">None</option><option value="whole" ${p.adjust?.round === "whole" ? "selected" : ""}>Whole numbers</option></select></label>
@@ -302,6 +306,8 @@ function colDef(el) { rule(el).def = el.value; touch(); }
 function colReq(el) { rule(el).req = el.checked; touch(); }
 function colLim(el) { const v = el.value.trim(); rule(el)[el.dataset.k] = v === "" ? null : num(v); touch(); }
 function edSelect(el) { E().p.select = el.value; touch(); }
+function edOnlyField(el) { E().p.only = { ...(E().p.only || {}), field: el.value }; touch(); }
+function edOnlyText(el) { E().p.only = { ...(E().p.only || {}), text: el.value.trim() }; touch(); }
 function edAdjust(el) { E().p.adjust = { ...(E().p.adjust || {}), pct: num(el.value) || 0 }; touch(); }
 function edRound(el) { E().p.adjust = { ...(E().p.adjust || {}), round: el.value }; touch(); }
 function edCurrency(el) { E().p.currency = el.value.trim().toUpperCase(); touch(); }

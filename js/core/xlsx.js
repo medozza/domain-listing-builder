@@ -208,6 +208,7 @@ export async function fillXlsx(bytes, { sheet: sheetName, headerRow, rows }) {
 
   // remember the example row's cell styles, then drop every row below the header
   const styleByCol = {};
+  const textCol = {}; // columns whose example cell holds text: numbers are written as text there too
   let rowAttrs = null;
   let width = 0;
   for (const row of kids(sheetData, NS, "row")) {
@@ -216,6 +217,7 @@ export async function fillXlsx(bytes, { sheet: sheetName, headerRow, rows }) {
       const col = splitRef(c.getAttribute("r") || "A1").c;
       if (r <= headerRow && c.getAttribute("t")) width = Math.max(width, col + 1);
       if (r === headerRow + 1 && c.getAttribute("s") && styleByCol[col] == null) styleByCol[col] = c.getAttribute("s");
+      if (r === headerRow + 1 && ["s", "inlineStr", "str"].includes(c.getAttribute("t") || "")) textCol[col] = true;
     }
     if (r === headerRow + 1) rowAttrs = row.getAttributeNS("http://schemas.microsoft.com/office/spreadsheetml/2009/9/ac", "dyDescent");
     if (r > headerRow) sheetData.removeChild(row);
@@ -276,8 +278,12 @@ export async function fillXlsx(bytes, { sheet: sheetName, headerRow, rows }) {
       c.setAttribute("r", colLetter(col) + r);
       if (styleByCol[col] != null) c.setAttribute("s", styleByCol[col]);
       const ve = mk("v");
-      if (typeof v === "number" && Number.isFinite(v)) ve.appendChild(doc.createTextNode(String(v)));
-      else { c.setAttribute("t", "s"); ve.appendChild(doc.createTextNode(String(sIdx(cleanXml(v))))); }
+      if (typeof v === "number" && Number.isFinite(v) && !textCol[col]) ve.appendChild(doc.createTextNode(String(v)));
+      else {
+        const text = typeof v === "number" ? (Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100)) : cleanXml(v);
+        c.setAttribute("t", "s");
+        ve.appendChild(doc.createTextNode(String(sIdx(text))));
+      }
       c.appendChild(ve);
       row.appendChild(c);
       lastCol = Math.max(lastCol, col);

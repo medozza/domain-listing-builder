@@ -155,6 +155,30 @@ export const PRESETS = [
     removal: { enabled: true, cols: { 1: "no" } },
     notes: "In Unstoppable Domains go to Marketplace, List for Sale, List via CSV. Domains registered elsewhere have to be added and verified there first (List for Sale, Registered elsewhere). Domain goes in lower case and Display Name keeps your capitals. LTO Down Payment and Fee Split are left blank so Unstoppable's defaults apply. Prices are USD. A domain you tick under Take off sale gets For Sale = no.",
   },
+  {
+    id: "dynadot", name: "Dynadot",
+    blurb: "Import Listings workbook (.xlsx), for domains in your Dynadot account.",
+    out: "xlsx",
+    only: { field: "x:Registrar", text: "dynadot" },
+    lists: { 3: ["Yes", "No"], 8: ["Yes", "No"], 10: ["Yes", "No"] },
+    cols: [
+      field("domain", { req: true }),
+      field("currency"),
+      money("price", { when: "bin" }),
+      field("sale_type", { map: { "Buy now": "No", "Make offer": "Yes", "Buy now or offer": "Yes" } }),
+      money("min", { when: "offer" }),
+      field("category"),
+      blank(),
+      field("description", { fmt: "nocomma" }),
+      field("lto", { fmt: "YesNo" }),
+      field("lto_months", { fmt: "integer", when: "lto", min: 2, max: 60 }),
+      fixed("No"),
+      blank(),
+      blank(),
+    ],
+    removal: { enabled: false, cols: {} },
+    notes: "In Dynadot: Aftermarket, Seller, My Listings, Bulk Upload. Leave “Cancel existing listings not listed in the XLSX file” unticked: it cancels every listing missing from this file. Tick “Set installment payment plan to max…” so a plan that is too long is capped instead of dropped. Same-name listings are overwritten. Only domains in your Dynadot account can be listed, so this file holds domains whose Registrar field contains Dynadot (import Deqo's My Names export to get that field) plus any you set to Always for Dynadot. Descriptions lose their commas, which Dynadot doesn't allow. Enable For-Sale Landing Page is No and the List on Afternic and List on Sedo columns are empty, because you list there directly; change them under Columns. Delete sold names in My Listings.",
+  },
 ];
 
 /** A full profile for a preset, ready to save. */
@@ -172,6 +196,7 @@ export function presetProfile(id) {
   if (!t.headerRow || t.headerRow <= 1) prof.csv.keepAbove = false;
   prof.currency = p.currency || "";
   prof.select = p.select || "forsale";
+  if (p.only) prof.only = clone(p.only);
   prof.removal = clone(p.removal);
   prof.notes = p.notes;
   return { profile: prof, b64: data.b64 };

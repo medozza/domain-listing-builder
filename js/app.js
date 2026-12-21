@@ -1,7 +1,7 @@
 // App shell: loads the saved data, keeps it in memory, saves changes, and draws the screens.
 import { openStore } from "./store.js";
 import { PRESET_DATA } from "./core/presets-data.js";
-import { effective } from "./core/build.js";
+import { leftOut } from "./core/build.js";
 import { esc, uid, localStamp, base64FromBytes, bytesFromBase64, clone } from "./core/util.js";
 import * as Domains from "./ui/domains.js";
 import * as Markets from "./ui/markets.js";
@@ -114,11 +114,7 @@ function customNames() {
 }
 /** Does this domain go into this marketplace's file? */
 function goesTo(d, p) {
-  if ((S.settings.blocked || []).includes(d.key)) return false;
-  const e = effective(d, p, S.settings);
-  if (e.include === "No") return false;
-  if (p.select === "all") return true;
-  return e.status === "For sale" || e.include === "Yes";
+  return !leftOut(d, p, S.settings);
 }
 
 /** Apply domain changes ([{key, after}] with after = record or null to delete), save them and allow undo. */

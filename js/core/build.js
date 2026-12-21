@@ -92,6 +92,7 @@ export function formatValue(v, fmt) {
     case "lower": return String(v).toLowerCase();
     case "upper": return String(v).toUpperCase();
     case "semi": return String(v).split(/\s*[,;|]\s*/).filter(Boolean).join(";");
+    case "nocomma": return String(v).replace(/\s*,\s*/g, " ").replace(/\s+/g, " ").trim();
     default: return v;
   }
 }
@@ -139,6 +140,25 @@ function checkRow(profile, e, cells) {
   return issues;
 }
 
+/** Does a domain pass the marketplace's field filter ("only domains whose Registrar contains Dynadot")? */
+export function passesFilter(d, profile) {
+  const o = profile.only;
+  if (!o || !o.field || !str(o.text)) return true;
+  const v = isCustom(o.field) ? d.x?.[o.field.slice(2)] : d[o.field];
+  return String(v ?? "").toLowerCase().includes(str(o.text).toLowerCase());
+}
+
+/** Why a domain is left out of a marketplace's file, or "" when it goes in. */
+export function leftOut(d, profile, settings = {}) {
+  if ((settings.blocked || []).map((x) => x.toLowerCase()).includes(d.key)) return "blocked";
+  const e = effective(d, profile, settings);
+  if (e.include === "No") return "optOut";
+  if (e.include === "Yes") return "";
+  if (profile.select !== "all" && e.status !== "For sale") return "notForSale";
+  if (!passesFilter(d, profile)) return "filtered";
+  return "";
+}
+
 /**
  * Build a marketplace's rows.
  * opts: settings, sent (key -> hash of the last file's row), mode ("all" | "changes"), removals (Set of keys)
@@ -147,7 +167,7 @@ export function buildExport(profile, domains, opts = {}) {
   const settings = opts.settings || {};
   const sent = opts.sent || {};
   const blocked = new Set((settings.blocked || []).map((s) => s.toLowerCase()));
-  const rows = [], skipped = { notForSale: [], optOut: [], blocked: [], unchanged: 0 };
+  const rows = [], skipped = { notForSale: [], optOut: [], blocked: [], filtered: [], unchanged: 0 };
   const included = new Set();
   const candidates = [];
   for (const d of domains) {
@@ -155,7 +175,12 @@ export function buildExport(profile, domains, opts = {}) {
     if (blocked.has(d.key)) { skipped.blocked.push(d.key); continue; }
     if (e.include === "No") { skipped.optOut.push(d.key); candidates.push({ key: d.key, domain: e.domain, why: "Turned off for this marketplace" }); continue; }
     const forSale = e.status === "For sale";
-    if (profile.select !== "all" && !forSale && e.include !== "Yes") { skipped.notForSale.push(d.key); candidates.push({ key: d.key, domain: e.domain, why: e.status }); continue; }
+    if (profile.select !== "all" && !forSale && e.include !== "Yes") {
+      skipped.notForSale.push(d.key);
+      if (passesFilter(d, profile) || d.key in sent) candidates.push({ key: d.key, domain: e.domain, why: e.status });
+      continue;
+    }
+    if (e.include !== "Yes" && !passesFilter(d, profile)) { skipped.filtered.push(d.key); continue; }
     const cells = profile.cols.map((r) => cellValue(r, e));
     const h = hash(cells.map((c) => String(c)).join("\u0001"));
     included.add(d.key);

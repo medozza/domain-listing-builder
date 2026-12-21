@@ -1,5 +1,6 @@
 // Export: one row per marketplace with what will go out, checks, take-offs, and the downloads.
 import { esc, localDate, str } from "../core/util.js";
+import { fieldLabel as fieldName } from "../core/fields.js";
 import { buildExport, renderFile, nextSent } from "../core/build.js";
 import { saveFile, zipFiles } from "../io.js";
 
@@ -70,7 +71,7 @@ function card(p, b) {
     <div><b class="num">${n}</b><div class="muted small">row${n === 1 ? "" : "s"}${b.removalRows.length ? ` + ${b.removalRows.length} off sale` : ""}</div></div>
     <div>
       <h3>${esc(p.name)}</h3>
-      <p class="meta">${p.out === "xlsx" ? "Excel file" : "CSV file"}${mode === "changes" ? ` · ${newCount} new, ${n - newCount} changed, ${b.skipped.unchanged} unchanged` : ""}${b.skipped.notForSale.length ? ` · ${b.skipped.notForSale.length} not for sale` : ""}${b.skipped.optOut.length ? ` · ${b.skipped.optOut.length} turned off here` : ""}${b.skipped.blocked.length ? ` · ${b.skipped.blocked.length} on your never-export list` : ""}</p>
+      <p class="meta">${p.out === "xlsx" ? "Excel file" : "CSV file"}${mode === "changes" ? ` · ${newCount} new, ${n - newCount} changed, ${b.skipped.unchanged} unchanged` : ""}${b.skipped.notForSale.length ? ` · ${b.skipped.notForSale.length} not for sale` : ""}${b.skipped.optOut.length ? ` · ${b.skipped.optOut.length} turned off here` : ""}${b.skipped.blocked.length ? ` · ${b.skipped.blocked.length} on your never-export list` : ""}${b.skipped.filtered.length ? ` · ${b.skipped.filtered.length} left out because ${esc(fieldName(p.only.field))} doesn't contain “${esc(p.only.text)}”` : ""}</p>
       ${b.counts.warnings ? `<p class="red" style="margin-bottom:8px"><b>${b.counts.warnings} row${b.counts.warnings === 1 ? " needs" : "s need"} a look.</b> They stay in the file; open the preview to see why.</p>` : ""}
       ${errs ? `<div class="warnbox" style="margin-bottom:8px"><b>${errs} row${errs === 1 ? " isn't" : "s aren't"} valid.</b> <label class="chk"><input type="checkbox" data-chg="skipErr" data-pid="${esc(p.id)}" ${S().ui.skipErr[p.id] ? "checked" : ""}> Leave ${errs === 1 ? "it" : "them"} out of the file</label></div>` : ""}
       ${p.notes ? `<p class="note small" style="margin-bottom:10px">${esc(p.notes)}</p>` : ""}

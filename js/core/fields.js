@@ -50,6 +50,7 @@ export const FORMATS = [
   { id: "lower", label: "lower case" },
   { id: "upper", label: "UPPER CASE" },
   { id: "semi", label: "List with ; between items" },
+  { id: "nocomma", label: "Text without commas" },
 ];
 
 /** Canonical status from whatever a file says. Unknown words are kept as typed. */
