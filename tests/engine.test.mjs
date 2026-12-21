@@ -1,0 +1,265 @@
+import "./setup.mjs";
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { parseCSV, toCSV, detectDialect } from "../js/core/csv.js";
+import { domainKey, domainDisplay, num } from "../js/core/util.js";
+import { analyzeTemplate, diffTemplates } from "../js/core/template.js";
+import { planImport, mergeImport, masterTable, gridFromPaste } from "../js/core/master.js";
+import { buildExport, renderFile, nextSent, newProfile, remapRules } from "../js/core/build.js";
+import { presetProfile } from "../js/core/presets.js";
+import { readXlsx, sheetGrid, writeSimpleXlsx } from "../js/core/xlsx.js";
+
+const OUT = new URL("../.test-out/", import.meta.url);
+await mkdir(OUT, { recursive: true });
+const tpl = async (f) => new Uint8Array(await readFile(new URL(`../templates/${f}`, import.meta.url)));
+const b64 = (s) => new Uint8Array(Buffer.from(s, "base64"));
+
+// a small master list covering the cases that matter
+const DOMAINS = [
+  { key: "agentintranet.com", domain: "AgentIntranet.com", status: "For sale", price: 7500, min: 100, currency: "USD", x: { Strategy: "Sell", Tags: "import-dec-2026", "Estimated Value": "1109" }, mk: {} },
+  { key: "jouleos.com", domain: "JouleOS.com", status: "For sale", price: null, min: 500, currency: "USD", x: {}, mk: {} },
+  { key: "sandonyx.com", domain: "SandOnyx.com", status: "Dropped", price: 2500, min: 100, x: { "Dropped Date": "11/24/2026" }, mk: {} },
+  { key: "zinaty.com", domain: "Zinaty.com", status: "For sale", price: 2500, min: 10, lto: "Yes", lto_months: 24, currency: "USD", description: "Short, easy to say in Arabic and English, for {domain}.", x: {}, mk: {} },
+  { key: "maildn.com", domain: "maildn.com", status: "For sale", price: 999, x: {}, mk: {} },
+];
+const SETTINGS = { currency: "USD", blocked: ["maildn.com"] };
+
+test("CSV reading and writing", () => {
+  assert.deepEqual(parseCSV('a,"b,c","d ""e"""\r\n1,2,3\r\n'), [["a", "b,c", 'd "e"'], ["1", "2", "3"]]);
+  assert.equal(toCSV(["Domain", " BIN Price"], [["x.com", 10], ["y.com", "a,b"]], { eol: "\r\n" }), 'Domain, BIN Price\r\nx.com,10\r\ny.com,"a,b"\r\n');
+  assert.equal(toCSV(null, [["x.com", 1]], { bom: true, eol: "\n" }), "\ufeffx.com,1\n");
+  const d = detectDialect('"Domain";"Price"\n"a.com";"1"\n');
+  assert.equal(d.delimiter, ";");
+  assert.equal(d.quoteHeader, true);
+  assert.equal(d.eol, "\n");
+});
+
+test("domain names", () => {
+  assert.equal(domainKey("https://www.AgentIntranet.com/path"), "agentintranet.com");
+  assert.equal(domainKey("MediaMouse.co.uk"), "mediamouse.co.uk");
+  assert.equal(domainKey("éxâmplè.com"), "xn--xmpl-boa3bb.com");
+  assert.equal(domainKey("not a domain"), "");
+  assert.equal(domainKey("bad-.com"), "");
+  assert.equal(domainKey("example"), "");
+  assert.equal(domainDisplay("www.First-Gen.com"), "First-Gen.com");
+  assert.equal(num("$1,299"), 1299);
+  assert.equal(num("1299,50"), 1299.5);
+  assert.equal(num(""), null);
+});
+
+test("templates are read correctly", async () => {
+  const af = await analyzeTemplate("a.xlsx", await tpl("afternic-bulk-upload-v4.xlsx"));
+  assert.equal(af.sheet, "My List of Domains");
+  assert.equal(af.headerRow, 1);
+  assert.equal(af.cols.length, 12);
+  assert.deepEqual(af.cols[7].list, ["Request Price", "Buy It Now", "Cashparking", "Custom Lander"]);
+  assert.equal(af.saysCsv, true);
+  const saw = await analyzeTemplate("s.xltx", await tpl("saw.xltx"));
+  assert.equal(saw.headerRow, 8);
+  assert.equal(saw.cols[1].raw, " Brokered (Y | N)");
+  const atom = await analyzeTemplate("atom.csv", await tpl("atom.csv"));
+  assert.equal(atom.headerRow, 0);
+  assert.equal(atom.cols.length, 2);
+  const sedo = await analyzeTemplate("sedo.xlsx", await tpl("sedo-domain-importer.xlsx"));
+  assert.equal(sedo.exampleRows, 11);
+  assert.equal(sedo.saysCsv, false);
+  const moved = { ...sedo, cols: [sedo.cols[1], sedo.cols[0], ...sedo.cols.slice(2)].map((c, i) => ({ ...c, i })) };
+  const diff = diffTemplates(sedo, moved);
+  assert.equal(diff.moved.length, 2);
+  assert.equal(diff.added.length, 0);
+});
+
+test("importing the Deqo portfolio file into the master list", async () => {
+  // DEQO_SAMPLE=path/to/deqo-portfolio-import.csv npm test (the real portfolio file is not in the repository)
+  const text = process.env.DEQO_SAMPLE ? await readFile(process.env.DEQO_SAMPLE, "utf8") : null;
+  if (!text) return;
+  const grid = parseCSV(text);
+  const plan = planImport(grid);
+  assert.equal(plan.headerRow, 1);
+  const targets = Object.fromEntries(plan.cols.map((c) => [c.header, c.target]));
+  assert.equal(targets["Domain name"], "domain");
+  assert.equal(targets["Buy Now Price"], "price");
+  assert.equal(targets["Minimum Offer"], "min");
+  assert.equal(targets["Status"], "status");
+  assert.equal(targets["Estimated Value"], "x:Estimated Value");
+  const res = mergeImport(grid, plan, new Map());
+  assert.equal(res.added, 39);
+  assert.equal(res.invalid.length, 0);
+  const sand = res.records.find((r) => r.key === "sandonyx.com");
+  assert.equal(sand.status, "Dropped");
+  assert.equal(sand.x["Dropped Date"], "11/24/2026");
+  const ai = res.records.find((r) => r.key === "agentintranet.com");
+  assert.equal(ai.domain, "AgentIntranet.com");
+  assert.equal(ai.status, "For sale");
+  assert.equal(ai.price, 7500);
+  // importing again changes nothing and deletes nothing
+  const again = mergeImport(grid, plan, new Map(res.records.map((r) => [r.key, r])));
+  assert.equal(again.added, 0);
+  assert.equal(again.updated, 0);
+  assert.equal(again.records.length, 0);
+  await writeFile(new URL("seed-domains.json", OUT), JSON.stringify(res.records, null, 1));
+});
+
+test("pasted domains", () => {
+  const g = gridFromPaste("alpha.com 2500\nbeta.io, 900\n\ngamma.net");
+  const res = mergeImport(g, planImport(g), new Map());
+  assert.equal(res.added, 3);
+  assert.equal(res.records.find((r) => r.key === "beta.io").price, 900);
+});
+
+test("Afternic CSV", async () => {
+  const { profile } = presetProfile("afternic");
+  const built = buildExport(profile, DOMAINS, { settings: SETTINGS });
+  assert.deepEqual(built.rows.map((r) => r.key), ["agentintranet.com", "jouleos.com", "zinaty.com"]);
+  assert.deepEqual(built.skipped.blocked, ["maildn.com"]);
+  assert.deepEqual(built.skipped.notForSale, ["sandonyx.com"]);
+  const f = await renderFile(built, null, new Date(2026, 11, 21));
+  assert.equal(f.name, "Afternic 2026-12-21.csv");
+  const lines = f.data.split("\r\n");
+  assert.equal(lines[0], "Domain,Buy Now Price,Floor Price,Min Offer,Lease to Own,Max Lease Period,Down Payment,Sale Lander,Show Buy Now Option,Show Lease to Own Option,Show Make Offer Option,Hidden");
+  assert.equal(lines[1], "AgentIntranet.com,7500,,100,,,,,,,,N");
+  assert.equal(lines[2], "JouleOS.com,,,500,,,,,,,,N");
+  assert.equal(lines[3], "Zinaty.com,2500,,10,Y,24,,,,,,N");
+  assert.ok(!f.data.startsWith("\ufeff"));
+  const z = built.rows.find((r) => r.key === "zinaty.com");
+  assert.ok(z.issues.some((i) => /Min Offer is below 20/.test(i.msg)));
+  const j = built.rows.find((r) => r.key === "jouleos.com");
+  assert.ok(j.issues.some((i) => /No buy now price/.test(i.msg)));
+  await writeFile(new URL(f.name, OUT), f.data);
+});
+
+test("Atom CSV has no header and no BOM", async () => {
+  const { profile } = presetProfile("atom");
+  const f = await renderFile(buildExport(profile, DOMAINS, { settings: SETTINGS }), null, new Date(2026, 11, 21));
+  assert.equal(f.data, "AgentIntranet.com,7500\nJouleOS.com,\nZinaty.com,2500\n");
+});
+
+test("Saw CSV keeps the # lines and the header text", async () => {
+  const { profile } = presetProfile("saw");
+  const built = buildExport(profile, DOMAINS, { settings: SETTINGS });
+  const f = await renderFile(built, null, new Date(2026, 11, 21));
+  const lines = f.data.split("\r\n");
+  assert.equal(lines[0], "# Please complete and save file as CSV format before uploading.,,,,,,,");
+  assert.equal(lines[2], "\"# For a combination of 'Buy It Now' and 'Make Offer,' specify amounts in both the BIN and minimum offer fields.\",,,,,,,");
+  assert.equal(lines[5], "# Choose one of the listed templates,,https://market.saw.com/templates,,,,,");
+  assert.equal(lines[6], ",,,,,,,");
+  assert.equal(lines[7], "Domain, Brokered (Y | N), BIN Price, Minimum Offer, Reserve Price,Sale Setting,Lander Template,Description");
+  assert.equal(lines[8], "AgentIntranet.com,N,7500,100,,Bin/Offer,Random,");
+  assert.equal(lines[9], "JouleOS.com,N,,500,,Offer,Random,"); // offer only: BIN stays empty
+  assert.equal(lines[10], 'Zinaty.com,N,2500,10,,Bin/Offer,Random,"Short, easy to say in Arabic and English, for Zinaty.com."');
+  await writeFile(new URL(f.name, OUT), f.data);
+});
+
+test("Sedo XLSX is filled in place, examples removed", async () => {
+  const { profile, b64: data } = presetProfile("sedo");
+  const built = buildExport(profile, DOMAINS, { settings: SETTINGS, removals: new Set(["sandonyx.com"]) });
+  assert.equal(built.removalRows.length, 1);
+  const f = await renderFile(built, b64(data), new Date(2026, 11, 21));
+  assert.equal(f.name, "Sedo 2026-12-21.xlsx");
+  await writeFile(new URL(f.name, OUT), f.data);
+  const wb = await readXlsx(f.data);
+  const g = sheetGrid(wb.sheets[0]);
+  assert.deepEqual(g[0], ["Domain Name", "Selling Option", "For Sale", "Price", "Minimum Price", "Currency", "Action Type"]);
+  assert.deepEqual(g[1], ["AgentIntranet.com", "BUY_NOW", "yes", 7500, 100, "USD"]);
+  assert.deepEqual(g[2], ["JouleOS.com", "MAKE_OFFER", "yes", "", 500, "USD"]);
+  assert.deepEqual(g[4], ["SandOnyx.com", "", "", "", "", "", "DELETE"]);
+  assert.equal(g.length, 5);
+});
+
+test("Saw template can also be written as XLSX", async () => {
+  const { profile, b64: data } = presetProfile("saw");
+  profile.out = "xlsx";
+  const f = await renderFile(buildExport(profile, DOMAINS, { settings: SETTINGS }), b64(data), new Date(2026, 11, 21));
+  await writeFile(new URL("Saw as workbook.xlsx", OUT), f.data);
+  const wb = await readXlsx(f.data);
+  const g = sheetGrid(wb.sheets[0]);
+  assert.equal(g[7][0], "Domain");
+  assert.equal(g[8][0], "AgentIntranet.com");
+  assert.equal(g.length, 11);
+  const JSZip = globalThis.JSZip;
+  const ct = await (await JSZip.loadAsync(f.data)).file("[Content_Types].xml").async("string");
+  assert.ok(ct.includes("spreadsheetml.sheet.main+xml"));
+});
+
+test("Deqo sends every domain with its own status words", async () => {
+  const { profile } = presetProfile("deqo");
+  const f = await renderFile(buildExport(profile, DOMAINS, { settings: SETTINGS }), null, new Date(2026, 11, 21));
+  const lines = f.data.split("\r\n");
+  assert.equal(lines[0], "Domain name,Status,Strategy,Tags,Buy Now Price,Minimum Offer,Estimated Value,Dropped Date");
+  assert.equal(lines[1], "AgentIntranet.com,Own,Sell,import-dec-2026,7500,100,1109,");
+  assert.equal(lines[3], "SandOnyx.com,Dropped,Sell,,2500,100,,11/24/2026");
+});
+
+test("PerfectDomains CSV keeps its # header and LF endings", async () => {
+  const { profile } = presetProfile("perfectdomains");
+  const f = await renderFile(buildExport(profile, DOMAINS, { settings: SETTINGS }), null, new Date(2026, 11, 21));
+  assert.equal(f.data, "#domain name(required),desired price(optional),min offer(optional)\nAgentIntranet.com,7500,100\nJouleOS.com,,500\nZinaty.com,2500,10");
+  const t = await analyzeTemplate("pd.csv", await tpl("perfectdomains.csv"));
+  assert.deepEqual(newProfile("PD", t).cols.map((c) => c.field), ["domain", "price", "min"]);
+});
+
+test("Daaz CSV", async () => {
+  const { profile } = presetProfile("daaz");
+  const f = await renderFile(buildExport(profile, DOMAINS, { settings: SETTINGS }), null, new Date(2026, 11, 21));
+  const lines = f.data.split("\n");
+  assert.equal(lines[0], "Domain,Price,Min. Offer,Currency,Category,Theme,Description,Summary");
+  assert.equal(lines[1], "AgentIntranet.com,7500,100,usd,,,,");
+});
+
+test("only changes since the last file", () => {
+  const { profile } = presetProfile("afternic");
+  const first = buildExport(profile, DOMAINS, { settings: SETTINGS });
+  const sent = nextSent({}, first);
+  const none = buildExport(profile, DOMAINS, { settings: SETTINGS, sent, mode: "changes" });
+  assert.equal(none.rows.length, 0);
+  assert.equal(none.skipped.unchanged, 3);
+  const changed = DOMAINS.map((d) => (d.key === "zinaty.com" ? { ...d, price: 2600 } : d));
+  const one = buildExport(profile, changed, { settings: SETTINGS, sent, mode: "changes" });
+  assert.deepEqual(one.rows.map((r) => r.key), ["zinaty.com"]);
+  const sold = DOMAINS.map((d) => (d.key === "jouleos.com" ? { ...d, status: "Sold" } : d));
+  const g = buildExport(profile, sold, { settings: SETTINGS, sent, mode: "changes" });
+  assert.deepEqual(g.gone, ["jouleos.com"]);
+});
+
+test("per-marketplace overrides and price adjustment", () => {
+  const { profile } = presetProfile("atom");
+  profile.id = "atom1";
+  profile.adjust = { pct: 10, round: "whole" };
+  const doms = [
+    { ...DOMAINS[0], mk: { atom1: { price: 8000 } } },
+    { ...DOMAINS[3], mk: { atom1: { inc: "No" } } },
+  ];
+  const b = buildExport(profile, doms, { settings: SETTINGS });
+  assert.deepEqual(b.rows.map((r) => r.cells), [["AgentIntranet.com", 8800]]);
+  assert.deepEqual(b.skipped.optOut, ["zinaty.com"]);
+});
+
+test("a new profile guesses its columns", async () => {
+  const t = await analyzeTemplate("sedo.xlsx", await tpl("sedo-domain-importer.xlsx"));
+  const p = newProfile("Sedo copy", t);
+  assert.equal(p.out, "xlsx");
+  assert.deepEqual(p.cols.map((c) => c.field), ["domain", "sale_type", "status", "price", "min", "currency", ""]);
+  const t2 = { ...t, cols: [...t.cols, { i: 7, letter: "H", header: "Notes", raw: "Notes", sample: "", list: null }] };
+  const r = remapRules(p.cols, t2);
+  assert.equal(r.length, 8);
+  assert.equal(r[7].field, "notes");
+  const saw = await analyzeTemplate("saw.xltx", await tpl("saw.xltx"));
+  assert.equal(newProfile("Saw", saw).out, "csv");
+});
+
+test("master list round trip through XLSX", async () => {
+  const { profile } = presetProfile("afternic");
+  const { header, rows } = masterTable(DOMAINS, [profile]);
+  const bytes = await writeSimpleXlsx([{ name: "Domains", header, rows }]);
+  await writeFile(new URL("master.xlsx", OUT), bytes);
+  const wb = await readXlsx(bytes);
+  const grid = sheetGrid(wb.sheets[0]);
+  const plan = planImport(grid, [profile]);
+  assert.equal(plan.cols.find((c) => c.header === "Afternic: price").target, `mk:${profile.id}:price`);
+  const res = mergeImport(grid, plan, new Map());
+  assert.equal(res.added, 5);
+  const z = res.records.find((r) => r.key === "zinaty.com");
+  assert.equal(z.lto, "Yes");
+  assert.equal(z.lto_months, 24);
+});

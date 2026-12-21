@@ -1,0 +1,11 @@
+#domain name(required),desired price(optional),min offer(optional)
+domain1.com,5000,500
+domain2.com,2500,300
+domain3.net,375
+domain4.org
+domain5.ca,,
+domain6.com,7600,1000
+domain7.com
+domain8.com,8888
+domain9.me,250
+domain10.com,5000

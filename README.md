@@ -1,0 +1,89 @@
+# Domain Listing Builder
+
+One master list of your domains and prices, turned into each marketplace's own bulk upload file.
+
+Every marketplace wants a different file: Afternic a 12-column CSV saved from its workbook, Sedo its own Excel importer, Atom a two-column CSV with no header, Saw.com a CSV that keeps its `#` instruction lines. This app learns each template once, then writes all of them from the same list with one click.
+
+## What it does
+
+- **Domains**: import your list from any CSV or Excel file (a Deqo export, a registrar export, your own sheet) or paste it. Columns are matched by name. Importing never deletes anything. You can edit domains one at a time or in bulk, with undo.
+- **Marketplaces**: seven ready-made presets, built from the marketplaces' own template files:
+
+  | Preset | File it makes | Notes |
+  |---|---|---|
+  | Afternic | CSV from the v4 bulk upload workbook | Prices in USD. Choose **Update** on upload, never Replace. Takes listings off sale with `Hidden = Y`. |
+  | Sedo | The Domain Importer workbook, filled in (.xlsx) | Choose **Import** in the Bulk Uploader, never Sync. Takes listings off sale with `Action Type = DELETE`. |
+  | Atom | CSV, no header: domain, price | Atom reviews new listings. |
+  | Saw.com | CSV saved from the .xltx, with its `#` lines | BIN stays empty for offer-only names. Off sale: `Sale Setting = Not for sale`. |
+  | Deqo | Portfolio import CSV | Sends every domain, with Own / Dropped status. |
+  | PerfectDomains | CSV: domain, desired price, min offer | `#` header kept, LF line endings. |
+  | Daaz | CSV with price, min offer, currency, category | Currency in lower case. |
+
+  Any other marketplace: drop its template (CSV, XLSX or XLTX) on the Marketplaces screen. The app finds the header row, the columns, the example rows and any dropdown values, guesses each column's source, and you adjust it once.
+- **Column rules**: a field from your list, a fixed value (`{domain}` works), or empty, plus a format (number without separators, Y/N, yes/no, lower case and others), value translation (for example "Buy now or offer" becomes `Bin/Offer`), "only for buy now / offer listings", a default for empty cells, and warnings for missing values, limits and values the template's dropdowns don't allow.
+- **Export**: every listing, or only new and changed ones since the last file. A preview with checks, optional "take off sale" rows where the marketplace's file supports them, and a reminder of domains that need removing by hand. Download one file or all of them as a .zip.
+- **History**: every file made, with the domains in it.
+- **Settings**: default currency, a never-export list (personal domains), backup and restore as one JSON file.
+
+Files are written the way each marketplace's uploader expects: the exact header text (including Saw's leading spaces), the delimiter, Windows or Unix line endings, BOM on or off, and the marketplace's own workbook for Excel output (other sheets, dropdowns and styles kept).
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm test           # engine tests (Node 20+)
+npm run build      # production files in dist/
+```
+
+The page loads JSZip 3.10.1 and the Archivo font from public CDNs (cdnjs and Google Fonts). Everything else is in this repository: plain ES modules, no framework.
+
+## Where data is kept
+
+- In a normal browser, including AI Studio and Cloud Run: **IndexedDB in that browser**. It stays on that device and browser, so use Settings → Download backup now and then.
+- Published as a Claude artifact: the artifact's private database, so it is the same on every device.
+- If the browser blocks storage, the data lives in memory only and the app says so.
+
+`js/store.js` is the only file that knows about storage. Swapping in Firestore means adding one more backend with the same nine functions.
+
+## Project layout
+
+```
+index.html            page shell
+app.css               all styles
+js/app.js             state, saving, dialogs, events
+js/store.js           storage backends (artifact database, IndexedDB, memory)
+js/io.js              file download (anchor or the artifact's download capability) and zip
+js/ui/*.js            the five screens: domains, markets, export, history, options
+js/core/              the engine, no DOM rendering, tested in Node
+  util.js             domain names, numbers, hashing
+  csv.js              CSV reader and writer (delimiter, BOM, line endings, quoting)
+  xlsx.js             XLSX reader, template filler and a plain workbook writer (JSZip + DOMParser)
+  template.js         reads a template: header row, columns, examples, dropdowns, CSV dialect
+  fields.js           master fields, header synonyms, output formats
+  master.js           importing and exporting the master list
+  build.js            column rules, checks, change tracking, file output
+  presets.js          the ready-made marketplaces
+  presets-data.js     generated from templates/ by `npm run presets`
+templates/            the marketplaces' own template files used by the presets
+tests/                engine tests (node:test)
+tools/                make-presets.mjs, inspect.mjs
+```
+
+To add a preset: put the template in `templates/`, add it to `tools/make-presets.mjs` and `js/core/presets.js`, run `npm run presets`, then `npm test`.
+
+## Continuing in Google AI Studio
+
+1. In AI Studio's **Build** mode, open the **+** menu in the prompt box and choose **Import from GitHub**. Pick this repository.
+2. If AI Studio asks how to run it: `npm install` then `npm run dev` (Vite, port 3000).
+3. Suggested first prompt:
+
+   > This is a plain JavaScript app (ES modules, no React) served by Vite. Keep js/core unchanged: it is the tested engine that reads marketplace templates and writes the upload files. Keep the UI as it is. First, run it and confirm that importing a CSV, adding the Afternic preset and downloading the Export zip all work.
+
+Useful next steps there:
+- **Storage across devices**: "Add Firebase Firestore as a storage backend in js/store.js, with the same functions as the IndexedDB backend, and Google sign-in. Keep IndexedDB as the fallback."
+- **Master list in Google Sheets**: "Read and write the domain list from a Google Sheet through the Workspace integration, using js/core/master.js (planImport, mergeImport, masterTable)."
+- **Direct listing through APIs** (keys in AI Studio's Secrets, calls from the server side): Afternic Portfolio API, Sedo's SOAP API (DomainInsert / DomainEdit), Dynadot's `set_for_sale`.
+- **Reconcile**: import each marketplace's own portfolio export (for example Deqo's "My Names" export) and show what differs from the master list.
+
+Run `npm test` after any change to `js/core`.

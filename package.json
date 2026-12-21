@@ -1,0 +1,19 @@
+{
+  "name": "domain-listing-builder",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Builds marketplace upload files (Afternic, Sedo, Atom, Deqo and any other template) from one master domain list.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.mjs",
+    "presets": "node tools/make-presets.mjs"
+  },
+  "devDependencies": {
+    "@xmldom/xmldom": "0.9.12",
+    "jszip": "3.10.1",
+    "vite": "^6.4.6"
+  }
+}

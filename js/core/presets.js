@@ -1,0 +1,132 @@
+// Ready-made marketplace profiles, built from each marketplace's own template.
+// Each rule list follows the template's columns in order.
+import { PRESET_DATA } from "./presets-data.js";
+import { newProfile } from "./build.js";
+import { clone } from "./util.js";
+
+const R = (src, more = {}) => ({ src: "blank", field: "", fixed: "", map: {}, fmt: "", def: "", req: false, min: null, max: null, maxLen: null, when: "", ...src, ...more });
+const field = (f, more) => R({ src: "field", field: f }, more);
+const fixed = (v, more) => R({ src: "fixed", fixed: v }, more);
+const blank = (more) => R({}, more);
+const money = (f, more) => field(f, { fmt: "number", ...more });
+
+export const PRESETS = [
+  {
+    id: "afternic", name: "Afternic",
+    blurb: "Bulk upload v4. Upload as CSV; also lists on GoDaddy.",
+    out: "csv", csv: { bom: false, eol: "\r\n" }, currency: "USD",
+    cols: [
+      field("domain", { req: true }),
+      money("price", { when: "bin" }),
+      money("floor"),
+      money("min", { req: true, min: 20 }),
+      field("lto", { fmt: "YN" }),
+      field("lto_months", { fmt: "integer", min: 2, max: 60 }),
+      blank(), blank(), blank(), blank(), blank(),
+      fixed("N"),
+    ],
+    removal: { enabled: true, cols: { 11: "Y" } },
+    notes: "On Afternic's bulk upload page choose Update, never Replace: Replace deletes every listing that isn't in this file. Prices must be in USD. Lease to own needs a buy now price between $495 and $5M. A blank cell leaves that setting as it is on Afternic. Results show under Upload History after a few hours.",
+  },
+  {
+    id: "sedo", name: "Sedo",
+    blurb: "Domain Importer workbook (.xlsx).",
+    out: "xlsx",
+    cols: [
+      field("domain", { req: true }),
+      field("sale_type", { map: { "Buy now": "BUY_NOW", "Make offer": "MAKE_OFFER", "Buy now or offer": "BUY_NOW" } }),
+      field("status", { fmt: "yesno" }),
+      money("price"),
+      money("min"),
+      field("currency"),
+      blank(),
+    ],
+    removal: { enabled: true, cols: { 6: "DELETE" } },
+    notes: "In Sedo's Bulk Uploader choose Import, never Sync: Sync deletes every listing that isn't in this file. Sedo checks that you own each new domain.",
+  },
+  {
+    id: "atom", name: "Atom",
+    blurb: "CSV with no header: domain, price.",
+    out: "csv", csv: { bom: false, eol: "\n" },
+    cols: [field("domain", { req: true }), money("price")],
+    removal: { enabled: false, cols: {} },
+    notes: "Atom reviews new listings and may approve a different price. Remove sold names in your Atom dashboard.",
+  },
+  {
+    id: "saw", name: "Saw.com",
+    blurb: "Template saved as CSV, with Saw's # lines on top.",
+    out: "csv", csv: { bom: false, eol: "\r\n", keepAbove: true },
+    cols: [
+      field("domain", { req: true }),
+      fixed("N"),
+      money("price", { when: "bin" }),
+      money("min", { when: "offer" }),
+      money("floor"),
+      field("sale_type", { map: { "Buy now": "Bin", "Make offer": "Offer", "Buy now or offer": "Bin/Offer" } }),
+      fixed("Random"),
+      field("description", { maxLen: 200 }),
+    ],
+    removal: { enabled: true, cols: { 5: "Not for sale" } },
+    notes: "Point each domain's nameservers to NS1.SAWSELLS.COM and NS2.SAWSELLS.COM at your registrar. Offer-only names go out with BIN empty; Saw uses a $500 minimum offer when that cell is blank. Brokered is set to N and the lander to Random: change them under Columns.",
+  },
+  {
+    id: "deqo", name: "Deqo",
+    blurb: "Portfolio import CSV. Sends every domain, sold and dropped ones too.",
+    out: "csv", csv: { bom: false, eol: "\r\n" }, select: "all",
+    cols: [
+      field("domain", { req: true }),
+      field("status", { map: { "For sale": "Own", Paused: "Own", Sold: "Sold", Dropped: "Dropped" } }),
+      field("x:Strategy", { def: "Sell" }),
+      field("x:Tags"),
+      money("price"),
+      money("min"),
+      field("x:Estimated Value"),
+      field("x:Dropped Date"),
+    ],
+    removal: { enabled: false, cols: {} },
+    notes: "Deqo's Status takes Own or Dropped; Sold is sent as Sold (check how Deqo shows it).",
+  },
+  {
+    id: "perfectdomains", name: "PerfectDomains",
+    blurb: "CSV: domain, desired price, min offer.",
+    out: "csv", csv: { bom: false, eol: "\n" },
+    cols: [field("domain", { req: true }), money("price"), money("min")],
+    removal: { enabled: false, cols: {} },
+    notes: "Both prices are optional in PerfectDomains' file. Remove sold names in your PerfectDomains account.",
+  },
+  {
+    id: "daaz", name: "Daaz",
+    blurb: "CSV with price, min offer, currency, category and lander text.",
+    out: "csv", csv: { bom: false, eol: "\n" },
+    cols: [
+      field("domain", { req: true }),
+      money("price"),
+      money("min"),
+      field("currency", { fmt: "lower" }),
+      field("category"),
+      blank(),
+      field("description"),
+      blank(),
+    ],
+    removal: { enabled: false, cols: {} },
+    notes: "Daaz's sample writes the currency in lower case (usd). Category must be one of Daaz's own category names; Theme and Summary are left blank so Daaz keeps its defaults.",
+  },
+];
+
+/** A full profile for a preset, ready to save. */
+export function presetProfile(id) {
+  const p = PRESETS.find((x) => x.id === id);
+  const data = PRESET_DATA[id];
+  const t = clone(data.template);
+  const prof = newProfile(p.name, t);
+  prof.preset = id;
+  prof.out = p.out;
+  prof.cols = t.cols.map((c, j) => ({ ...p.cols[j], i: c.i, header: c.raw || c.header }));
+  prof.csv = { ...prof.csv, ...(p.csv || {}) };
+  if (!t.headerRow || t.headerRow <= 1) prof.csv.keepAbove = false;
+  prof.currency = p.currency || "";
+  prof.select = p.select || "forsale";
+  prof.removal = clone(p.removal);
+  prof.notes = p.notes;
+  return { profile: prof, b64: data.b64 };
+}

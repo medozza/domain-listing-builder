@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domain listing builder</title>
+<meta name="claude:search" content="A tool for domain sellers that keeps one master list of domains and prices and turns it into each marketplace's own bulk upload file. You import your domain list, add marketplaces from their upload templates (Afternic, Sedo, Atom, Saw.com, Deqo, PerfectDomains or any CSV or Excel template), map columns once, then download ready files. Black and white layout with large numerals and a red accent. Also called a domain portfolio exporter or bulk listing file generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <claude-header>
+    <div class="bar">
+      <span class="brand">Listing builder</span>
+      <nav class="tabs" id="tabs" aria-label="Sections">
+        <button type="button" data-act="tab" data-tab="domains" aria-current="page">Domains</button>
+        <button type="button" data-act="tab" data-tab="marketplaces">Marketplaces</button>
+        <button type="button" data-act="tab" data-tab="export">Export</button>
+        <button type="button" data-act="tab" data-tab="history">History</button>
+        <button type="button" data-act="tab" data-tab="options">Settings</button>
+      </nav>
+      <span class="status-note" id="storeNote"></span>
+    </div>
+  </claude-header>
+</header>
+<main id="view"><p class="boot">Loading your domains and marketplaces…</p></main>
+<div id="modal" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
