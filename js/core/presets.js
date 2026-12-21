@@ -295,6 +295,23 @@ export const PRESETS = [
     notes: "Above.com: Portfolio Manager > Add Domains. New names: Add New Domains, upload this file (CSV or TXT, under 5 MB, UTF-8), pick the folder ((ForSale), (Brokered) or your own), Add Domains. Price changes for names already there: Update Existing Domains > Only Update Domain Datapoints (or Update Domain Datapoints and Move Folders to move them too); a name that isn't there yet is created in the selected folder. Above says a file overwrites the saved data of names already in your account, so Paid, Acquired Date and Authcode, left empty here, may be cleared: try one name first. Bin Active is Y when the domain has a buy now price, N for offers only. Above lists added names as Make Offer by default. To take names off sale set For Sale to N in My Domains For Sale, or use Remove Domains.",
   },
   {
+    id: "nameclub", name: "NameClub",
+    blurb: "Other Registrars import workbook: currency, buy now, offers, min offer, description, lander.",
+    out: "xlsx",
+    only: { field: "x:Registrar", text: "dynadot", not: true },
+    byHeader: {
+      Domain: field("domain", { req: true }),
+      Currency: field("currency", { def: "USD" }),
+      "Buy Now Price": money("price", { when: "bin" }),
+      "Enable Offers": field("sale_type", { map: { "Buy now": "No", "Make offer": "Yes", "Buy now or offer": "Yes" } }),
+      "Minimum Offer": money("min", { when: "offer" }),
+      Description: field("description"),
+      "For-Sale Lander": fixed("No"),
+    },
+    removal: { enabled: false, cols: {} },
+    notes: "NameClub (Dynadot's marketplace): Manage Domains > Other Registrars > Add Domains > Upload your list of domain names (CSV or XLSX), using this workbook. This file is for names held at other registrars: names in your Dynadot account already show under NameClub's Dynadot tab, so domains whose Registrar contains \"dynadot\" are left out (import Deqo's My Names export or your registrar list to fill Registrar; with no Registrar a name goes in). Names added here must pass NameClub's ownership check (Verify Status) before they sell. Enable Offers is Yes unless the sale type is Buy now; Minimum Offer only when offers are on. For-Sale Lander is No because your names use other landers: switch it to Yes under Columns if you point a name at NameClub. The manual box there takes names only, separated by commas or spaces. Remove sold names in NameClub's Manage Domains.",
+  },
+  {
     id: "namegulf", name: "NameGulf",
     blurb: "Paste box: one domain per line, 10 at a time.",
     out: "paste", batch: 10, csv: {}, labels: ["Domain"],

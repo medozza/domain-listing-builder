@@ -308,6 +308,27 @@ test("Dynadot workbook: only Dynadot-registered names, prices as text like the s
   assert.deepEqual(g[2], ["JouleOS.com", "USD", "", "Yes", "500", "", "", "", "", "", "No"]);
 });
 
+test("NameClub workbook: other registrars only, offers and lander like the sample", async () => {
+  const { profile, b64: data } = presetProfile("nameclub");
+  const doms = [
+    { ...DOMAINS[3], x: { Registrar: "Dynadot LLC" } },       // Zinaty: at Dynadot, left out
+    { ...DOMAINS[0], x: { Registrar: "GoDaddy.com, LLC" } },  // AgentIntranet: buy now + offers
+    { ...DOMAINS[1], x: {} },                                 // JouleOS: offers only, no registrar known
+  ];
+  const b = buildExport(profile, doms, { settings: SETTINGS });
+  assert.deepEqual(b.rows.map((r) => r.key), ["agentintranet.com", "jouleos.com"]);
+  assert.deepEqual(b.skipped.filtered, ["zinaty.com"]);
+  const f = await renderFile(b, b64(data), new Date(2026, 11, 21));
+  assert.equal(f.name, "NameClub 2026-12-21.xlsx");
+  await writeFile(new URL(f.name, OUT), f.data);
+  const g = sheetGrid((await readXlsx(f.data)).sheets[0]);
+  assert.deepEqual(g[0], ["Domain", "Currency", "Buy Now Price", "Enable Offers", "Minimum Offer", "Description", "For-Sale Lander"]);
+  assert.equal(g.length, 3);
+  assert.deepEqual(g[1].slice(0, 5), ["AgentIntranet.com", "USD", 7500, "Yes", 100]);
+  assert.equal(g[1][6], "No");
+  assert.deepEqual(g[2].slice(0, 5), ["JouleOS.com", "USD", "", "Yes", 500]);
+});
+
 test("NamePros: both header rows kept exactly, only our cells filled, (inherit) never written", async () => {
   const { profile } = presetProfile("namepros");
   const b = buildExport(profile, DOMAINS, { settings: SETTINGS, removals: new Set(["sandonyx.com"]) });

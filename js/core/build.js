@@ -144,12 +144,13 @@ function checkRow(profile, e, cells) {
   return issues;
 }
 
-/** Does a domain pass the marketplace's field filter ("only domains whose Registrar contains Dynadot")? */
+/** Does a domain pass the marketplace's field filter ("only domains whose Registrar contains Dynadot", or with not: true, "doesn't contain")? */
 export function passesFilter(d, profile) {
   const o = profile.only;
   if (!o || !o.field || !str(o.text)) return true;
   const v = isCustom(o.field) ? d.x?.[o.field.slice(2)] : d[o.field];
-  return String(v ?? "").toLowerCase().includes(str(o.text).toLowerCase());
+  const has = String(v ?? "").toLowerCase().includes(str(o.text).toLowerCase());
+  return o.not ? !has : has;
 }
 
 /** Why a domain is left out of a marketplace's file, or "" when it goes in. */

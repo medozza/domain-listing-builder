@@ -13,7 +13,7 @@ const E = () => S().ui.editing; // { p: draft profile, bytes, isNew, dirty, diff
 export function init(app) {
   A = app;
   Object.assign(app.ACT, { addPreset, pickTemplate, editMk, dupMk, removeMk, resetTracking, edSave, edCancel, edReplace, edValues, mapSave, edPreview });
-  Object.assign(app.CHG, { tplFile, tplReplace, edName, edSheet, edHeaderRow, colSrc, colFixed, colFmt, colWhen, colDef, colReq, colLim, edSelect, edOnlyField, edOnlyText, edAdjust, edRound, edCurrency, edOut, edBatch, edCsv, edFileName, edRemOn, edRemVal, edNotes });
+  Object.assign(app.CHG, { tplFile, tplReplace, edName, edSheet, edHeaderRow, colSrc, colFixed, colFmt, colWhen, colDef, colReq, colLim, edSelect, edOnlyField, edOnlyNot, edOnlyText, edAdjust, edRound, edCurrency, edOut, edBatch, edCsv, edFileName, edRemOn, edRemVal, edNotes });
   app.DROP.template = (files) => newFromFile(files[0]);
 }
 
@@ -236,7 +236,8 @@ function editor() {
       </div>
       <div class="grid2" style="margin-top:10px;align-items:end">
         <label class="f"><span>Only domains whose…</span><select data-chg="edOnlyField"><option value="">(any domain: no filter)</option>${[...FIELDS.filter((f) => f.id !== "domain").map((f) => [f.id, f.label]), ...A.customNames().map((c) => ["x:" + c, c])].map(([v, l]) => `<option value="${esc(v)}" ${p.only?.field === v ? "selected" : ""}>${esc(l)}</option>`).join("")}${p.only?.field && p.only.field.startsWith("x:") && !A.customNames().includes(p.only.field.slice(2)) ? `<option value="${esc(p.only.field)}" selected>${esc(p.only.field.slice(2))} (no data yet)</option>` : ""}</select></label>
-        <label class="f"><span>…contains</span><input data-chg="edOnlyText" value="${esc(p.only?.text || "")}" placeholder="e.g. Dynadot"></label>
+        <label class="f"><span>…</span><select data-chg="edOnlyNot"><option value="">contains</option><option value="1" ${p.only?.not ? "selected" : ""}>doesn't contain</option></select></label>
+        <label class="f"><span>this text</span><input data-chg="edOnlyText" value="${esc(p.only?.text || "")}" placeholder="e.g. Dynadot"></label>
       </div>
       <p class="hint">A domain's own “Always” or “Never” for this marketplace wins over these rules.</p>
       <div class="grid2" style="margin-top:10px">
@@ -315,6 +316,7 @@ function colReq(el) { rule(el).req = el.checked; touch(); }
 function colLim(el) { const v = el.value.trim(); rule(el)[el.dataset.k] = v === "" ? null : num(v); touch(); }
 function edSelect(el) { E().p.select = el.value; touch(); }
 function edOnlyField(el) { E().p.only = { ...(E().p.only || {}), field: el.value }; touch(); }
+function edOnlyNot(el) { E().p.only = { ...(E().p.only || {}), not: !!el.value }; touch(); }
 function edOnlyText(el) { E().p.only = { ...(E().p.only || {}), text: el.value.trim() }; touch(); }
 function edAdjust(el) { E().p.adjust = { ...(E().p.adjust || {}), pct: num(el.value) || 0 }; touch(); }
 function edRound(el) { E().p.adjust = { ...(E().p.adjust || {}), round: el.value }; touch(); }
