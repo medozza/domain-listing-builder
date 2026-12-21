@@ -14,7 +14,7 @@ export const FIELDS = [
   { id: "currency", label: "Currency", kind: "text", syn: ["currency", "cur", "currency code"] },
   { id: "sale_type", label: "Sale type", kind: "enum", values: SALE_TYPES, syn: ["sale type", "selling option", "sale setting", "sales option", "listing type", "price type", "sale option", "sale mode"] },
   { id: "lto", label: "Lease to own", kind: "enum", values: YES_NO, syn: ["lease to own", "lto", "rent to own", "payment plan"] },
-  { id: "lto_months", label: "LTO months", kind: "number", syn: ["max lease period", "lease period", "lto period", "lto months", "lease term", "installment months"] },
+  { id: "lto_months", label: "LTO months", kind: "number", syn: ["max lease period", "lease period", "lto period", "lto term", "lto months", "lease term", "installment months"] },
   { id: "category", label: "Category", kind: "text", syn: ["category", "categories", "industry"] },
   { id: "description", label: "Description", kind: "text", syn: ["description", "desc", "short description"] },
   { id: "notes", label: "Notes", kind: "text", syn: ["notes", "note", "internal notes"] },
@@ -29,8 +29,8 @@ export const fieldLabel = (id) => (isCustom(id) ? id.slice(2) : FIELD[id]?.label
 
 /** Best master field for a column header, or "" when nothing fits. */
 export function guessField(header, customNames = []) {
-  // "#domain name(required)" and "Price *" read as "domain name" and "price"
-  const h = norm(String(header ?? "").replace(/\((required|optional)\)/gi, " ").replace(/^\s*#/, ""));
+  // "#domain name(required)", "Min Offer (USD)" and "Price *" read as "domain name", "min offer" and "price"
+  const h = norm(String(header ?? "").replace(/\([^)]*\)/g, " ").replace(/^\s*#/, ""));
   if (!h) return "";
   for (const f of FIELDS) if (f.syn.includes(h) || norm(f.label) === h) return f.id;
   for (const c of customNames) if (norm(c) === h) return customId(c);

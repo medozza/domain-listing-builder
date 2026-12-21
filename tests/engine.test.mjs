@@ -241,6 +241,22 @@ test("Spaceship SellerHub CSV", async () => {
   assert.deepEqual(newProfile("SH", t).cols.map((c) => c.field), ["domain", "min", "price", "lto_months", "", ""]);
 });
 
+test("Unstoppable Domains bulk listing CSV", async () => {
+  const { profile } = presetProfile("unstoppable");
+  const b = buildExport(profile, DOMAINS, { settings: SETTINGS, removals: new Set(["sandonyx.com"]) });
+  const f = await renderFile(b, null, new Date(2026, 11, 21));
+  assert.equal(f.data, [
+    "Domain,For Sale,BIN Price,LTO Term (Months),LTO Down Payment (%),Fee Split,Display Name,Min Offer (USD),Offers Enabled",
+    "agentintranet.com,yes,7500,,,,AgentIntranet.com,100,yes",
+    "jouleos.com,yes,,,,,JouleOS.com,500,yes",
+    "zinaty.com,yes,2500,24,,,Zinaty.com,10,yes",
+    "sandonyx.com,no,,,,,,,",
+  ].join("\n"));
+  assert.equal(b.counts.warnings, 1); // JouleOS has no buy now price
+  const t = await analyzeTemplate("ud.csv", await tpl("unstoppable-bulk-listing.csv"));
+  assert.deepEqual(newProfile("UD", t).cols.map((c) => c.field), ["domain", "status", "price", "lto_months", "", "", "", "min", ""]);
+});
+
 test("only changes since the last file", () => {
   const { profile } = presetProfile("afternic");
   const first = buildExport(profile, DOMAINS, { settings: SETTINGS });

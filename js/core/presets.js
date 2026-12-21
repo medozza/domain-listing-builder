@@ -136,6 +136,25 @@ export const PRESETS = [
     removal: { enabled: false, cols: {} },
     notes: "Import in Spaceship's SellerHub (Domains, Import domains). For Sale Page is set to on for every domain; set it to off under Columns if you use your own for-sale pages. LTO Period is filled only for domains with lease to own on. Domains registered elsewhere need SellerHub's ownership check before they list. Remove sold names in SellerHub.",
   },
+  {
+    id: "unstoppable", name: "Unstoppable Domains",
+    blurb: "Bulk listing CSV (List via CSV): buy now, offers, lease to own.",
+    out: "csv", csv: { bom: false, eol: "\n" }, currency: "USD",
+    lists: { 1: ["yes", "no"], 8: ["yes", "no"] },
+    cols: [
+      field("domain", { req: true, fmt: "lower" }),
+      field("status", { fmt: "yesno" }),
+      money("price", { when: "bin" }),
+      field("lto_months", { fmt: "integer", when: "lto" }),
+      blank(),
+      blank(),
+      field("domain"),
+      money("min", { when: "offer" }),
+      field("sale_type", { map: { "Buy now": "no", "Make offer": "yes", "Buy now or offer": "yes" } }),
+    ],
+    removal: { enabled: true, cols: { 1: "no" } },
+    notes: "In Unstoppable Domains go to Marketplace, List for Sale, List via CSV. Domains registered elsewhere have to be added and verified there first (List for Sale, Registered elsewhere). Domain goes in lower case and Display Name keeps your capitals. LTO Down Payment and Fee Split are left blank so Unstoppable's defaults apply. Prices are USD. A domain you tick under Take off sale gets For Sale = no.",
+  },
 ];
 
 /** A full profile for a preset, ready to save. */

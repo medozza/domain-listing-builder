@@ -14,6 +14,7 @@ const FILES = {
   daaz: "daaz.csv",
   domainagents: "domainagents.csv",
   spaceship: "spaceship-sellerhub.csv",
+  unstoppable: "unstoppable-bulk-listing.csv",
 };
 const out = {};
 for (const [id, file] of Object.entries(FILES)) {

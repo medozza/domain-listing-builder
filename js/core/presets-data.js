@@ -780,5 +780,99 @@ export const PRESET_DATA = {
    "notes": []
   },
   "b64": "RG9tYWluLE9mZmVyIE1pbmltdW0sQnV5IE5vdyBQcmljZSxMVE8gUGVyaW9kLERvd25wYXltZW50ICUsRm9yIFNhbGUgUGFnZQpteWRvbWFpbjEuY29tLDMzMzMsNDQ0NCwsLG9uCm15ZG9tYWluMi5jb20sNDAwLDEwMDAsLCxvZmY="
+ },
+ "unstoppable": {
+  "template": {
+   "file": "unstoppable-bulk-listing.csv",
+   "kind": "csv",
+   "sheet": "",
+   "sheets": [],
+   "headerRow": 1,
+   "cols": [
+    {
+     "i": 0,
+     "letter": "A",
+     "header": "Domain",
+     "raw": "Domain",
+     "sample": "example.crypto",
+     "list": null
+    },
+    {
+     "i": 1,
+     "letter": "B",
+     "header": "For Sale",
+     "raw": "For Sale",
+     "sample": "yes",
+     "list": null
+    },
+    {
+     "i": 2,
+     "letter": "C",
+     "header": "BIN Price",
+     "raw": "BIN Price",
+     "sample": "100",
+     "list": null
+    },
+    {
+     "i": 3,
+     "letter": "D",
+     "header": "LTO Term (Months)",
+     "raw": "LTO Term (Months)",
+     "sample": "12",
+     "list": null
+    },
+    {
+     "i": 4,
+     "letter": "E",
+     "header": "LTO Down Payment (%)",
+     "raw": "LTO Down Payment (%)",
+     "sample": "20",
+     "list": null
+    },
+    {
+     "i": 5,
+     "letter": "F",
+     "header": "Fee Split",
+     "raw": "Fee Split",
+     "sample": "seller",
+     "list": null
+    },
+    {
+     "i": 6,
+     "letter": "G",
+     "header": "Display Name",
+     "raw": "Display Name",
+     "sample": "Example.crypto",
+     "list": null
+    },
+    {
+     "i": 7,
+     "letter": "H",
+     "header": "Min Offer (USD)",
+     "raw": "Min Offer (USD)",
+     "sample": "15",
+     "list": null
+    },
+    {
+     "i": 8,
+     "letter": "I",
+     "header": "Offers Enabled",
+     "raw": "Offers Enabled",
+     "sample": "yes",
+     "list": null
+    }
+   ],
+   "exampleRows": 3,
+   "preamble": [],
+   "csv": {
+    "delimiter": ",",
+    "bom": false,
+    "eol": "\n",
+    "quoteHeader": false,
+    "endsWithNewline": false
+   },
+   "notes": []
+  },
+  "b64": "RG9tYWluLEZvciBTYWxlLEJJTiBQcmljZSxMVE8gVGVybSAoTW9udGhzKSxMVE8gRG93biBQYXltZW50ICglKSxGZWUgU3BsaXQsRGlzcGxheSBOYW1lLE1pbiBPZmZlciAoVVNEKSxPZmZlcnMgRW5hYmxlZApleGFtcGxlLmNyeXB0byx5ZXMsMTAwLDEyLDIwLHNlbGxlcixFeGFtcGxlLmNyeXB0bywxNSx5ZXMKZXhhbXBsZTIueCx5ZXMsNTAsLCwsLCx5ZXMKZXhhbXBsZTMubmZ0LG5vLCwsLCwsLA=="
  }
 };
