@@ -217,6 +217,26 @@ export const PRESETS = [
     removal: { enabled: false, cols: {} },
     notes: "Upload in DomainEasy: My Domains, Add Domains, Bulk Upload, then Continue. Listings go live once the domains use the nameservers ns1.domaineasy.com and ns2.domaineasy.com. Contact Type is always filled, because a blank cell means Price Request and that can't be used with a BIN. Theme is required and set to Minimal; a bulk upload sets each sales page's look, so change Theme (and Color) under Columns to the look you use. LTO Term is 0 where lease to own is off; DomainEasy only takes 0, 12, 24, 36, 60 or 80 months. Balloon, deposit and equal-monthly settings are left blank, so your account settings apply. Remove sold names under My Domains.",
   },
+  {
+    id: "aftermarket", name: "Aftermarket.com",
+    blurb: "Domainio bulk import CSV: price, floor, offers, installments, groups.",
+    out: "csv", csv: { bom: false, eol: "\n" },
+    lists: { 3: ["1", "0"], 5: ["1", "0"] },
+    byHeader: {
+      "Domain": field("domain", { req: true }),
+      "Price": money("price", { when: "bin" }),
+      "Floor Price": money("floor"),
+      "Allow Offers": field("sale_type", { map: { "Buy now": "0", "Make offer": "1", "Buy now or offer": "1" } }),
+      "Min Offer": money("min", { when: "offer" }),
+      "Allow Installments": field("lto", { fmt: "10" }),
+      "Max Installments": field("lto_months", { fmt: "integer", when: "lto" }),
+      "Currency": field("currency"),
+      "Groups": field("category", { fmt: "pipe" }),
+      "Description": field("description"),
+    },
+    removal: { enabled: false, cols: {} },
+    notes: "In Aftermarket.com: Add Domains, Bulk Import, upload this file, match the columns (the names are the same as their template), then Import, and Refresh to load registrar and nameserver details. Only the listing columns are filled; headline, portfolio, custom links, analytics, redirect, purchase and sale columns are left empty. Their help page doesn't say whether an empty cell clears a value on a domain that's already there, so check one domain after your first import. Allow Offers is 1 unless the sale type is Buy now; Groups use | between names. Remove sold names in your Aftermarket.com dashboard.",
+  },
 ];
 
 /** A full profile for a preset, ready to save. */

@@ -94,6 +94,7 @@ export function formatValue(v, fmt) {
     case "lower": return String(v).toLowerCase();
     case "upper": return String(v).toUpperCase();
     case "semi": return String(v).split(/\s*[,;|]\s*/).filter(Boolean).join(";");
+    case "pipe": return String(v).split(/\s*[,;|]\s*/).filter(Boolean).join("|");
     case "nocomma": return String(v).replace(/\s*,\s*/g, " ").replace(/\s+/g, " ").trim();
     default: return v;
   }

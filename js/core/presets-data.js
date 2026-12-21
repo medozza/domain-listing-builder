@@ -1742,5 +1742,236 @@ export const PRESET_DATA = {
    "notes": []
   },
   "b64": "KkRvbWFpbixNaW4gT2ZmZXIsQklOLENvbnRhY3QgVHlwZSxMVE8gVGVybSwqVGhlbWUsQ29sb3IsRGVzY3JpcHRpb24sQmFsbG9vbiBGaXJzdCAlLEJhbGxvb24gTGFzdCAlLERlcG9zaXQgJSxEZXBvc2l0IEVuYWJsZWQsQmFsbG9vbiBFbmFibGVkLEVxdWFsIE1vbnRobHkgRW5hYmxlZA0KQW4tRXhhbXBsZTM0LmNvbSw4MDAwMCwxMDAwMDAsLDgwLEJyYW5kYWJsZSxCbHVlLFRoaXMgaXMgYW4gZXhhbXBsZSBkb21haW4gZGVzY3JpcHRpb24uLDI1LDQwLDE1LFRSVUUsVFJVRSxGQUxTRQ0KQW4tZXhhbXBsZTMzLmNvbSwyNTAwMCw1MDAwMCxNYWtlIE9mZmVyLDYwLEZpbmFuY2luZyxZZWxsb3csVGhpcyBpcyBhbiBleGFtcGxlIGRvbWFpbiBkZXNjcmlwdGlvbi4sLCwyNSxUUlVFLEZBTFNFLFRSVUUNCkFuLUVYQU1QTEUyOC5jb20sMjUwLDEwMDAwLENvbnRhY3QgT3duZXIsMzYsTWluaW1hbCwsLDUsNjUsLCxUUlVFLFRSVUUNCmFuLWV4YW1wbGU0NC5jb20sLCxNYWtlIE9mZmVyLCxNaW5pbWFsLFB1cnBsZSwsLCwsLCwNCmFuLWV4YW1wbGU1NC5jb20sLCxQcmljZSBSZXF1ZXN0LCxNaW5pbWFsLFJvc2UsLCwsLCwsDQphbi1leGFtcGxlNjUuY29tLCwyNTAwLFByaWNlIFJlcXVlc3QsLERlZmF1bHQsR3JlZW4sLCwsLCws"
+ },
+ "aftermarket": {
+  "template": {
+   "file": "aftermarket-domainio.csv",
+   "kind": "csv",
+   "sheet": "",
+   "sheets": [],
+   "headerRow": 1,
+   "cols": [
+    {
+     "i": 0,
+     "letter": "A",
+     "header": "Domain",
+     "raw": "Domain",
+     "sample": "DomainForSale.org",
+     "list": null
+    },
+    {
+     "i": 1,
+     "letter": "B",
+     "header": "Price",
+     "raw": "Price",
+     "sample": "10000",
+     "list": null
+    },
+    {
+     "i": 2,
+     "letter": "C",
+     "header": "Floor Price",
+     "raw": "Floor Price",
+     "sample": "8000",
+     "list": null
+    },
+    {
+     "i": 3,
+     "letter": "D",
+     "header": "Allow Offers",
+     "raw": "Allow Offers",
+     "sample": "1",
+     "list": null
+    },
+    {
+     "i": 4,
+     "letter": "E",
+     "header": "Min Offer",
+     "raw": "Min Offer",
+     "sample": "5000",
+     "list": null
+    },
+    {
+     "i": 5,
+     "letter": "F",
+     "header": "Allow Installments",
+     "raw": "Allow Installments",
+     "sample": "1",
+     "list": null
+    },
+    {
+     "i": 6,
+     "letter": "G",
+     "header": "Max Installments",
+     "raw": "Max Installments",
+     "sample": "60",
+     "list": null
+    },
+    {
+     "i": 7,
+     "letter": "H",
+     "header": "Currency",
+     "raw": "Currency",
+     "sample": "USD",
+     "list": null
+    },
+    {
+     "i": 8,
+     "letter": "I",
+     "header": "Groups",
+     "raw": "Groups",
+     "sample": "Premium|Brandable",
+     "list": null
+    },
+    {
+     "i": 9,
+     "letter": "J",
+     "header": "Headline",
+     "raw": "Headline",
+     "sample": "{domain} is for sale!",
+     "list": null
+    },
+    {
+     "i": 10,
+     "letter": "K",
+     "header": "Description",
+     "raw": "Description",
+     "sample": "Every great idea deserves a great domain.",
+     "list": null
+    },
+    {
+     "i": 11,
+     "letter": "L",
+     "header": "Show in Portfolio",
+     "raw": "Show in Portfolio",
+     "sample": "1",
+     "list": null
+    },
+    {
+     "i": 12,
+     "letter": "M",
+     "header": "Contact Email",
+     "raw": "Contact Email",
+     "sample": "broker@domain.com",
+     "list": null
+    },
+    {
+     "i": 13,
+     "letter": "N",
+     "header": "Custom Buy Url",
+     "raw": "Custom Buy Url",
+     "sample": "https://stripe.com/buy/{domain}",
+     "list": null
+    },
+    {
+     "i": 14,
+     "letter": "O",
+     "header": "Custom Buy Label",
+     "raw": "Custom Buy Label",
+     "sample": "Buy with Stripe",
+     "list": null
+    },
+    {
+     "i": 15,
+     "letter": "P",
+     "header": "Custom Contact Url",
+     "raw": "Custom Contact Url",
+     "sample": "https://broker.com/form/{domain}",
+     "list": null
+    },
+    {
+     "i": 16,
+     "letter": "Q",
+     "header": "Custom Contact Label",
+     "raw": "Custom Contact Label",
+     "sample": "Price Request",
+     "list": null
+    },
+    {
+     "i": 17,
+     "letter": "R",
+     "header": "GA Tag",
+     "raw": "GA Tag",
+     "sample": "UA-00000000-0",
+     "list": null
+    },
+    {
+     "i": 18,
+     "letter": "S",
+     "header": "Redirect URL",
+     "raw": "Redirect URL",
+     "sample": "https://dan.com/buy-domain/{domain}",
+     "list": null
+    },
+    {
+     "i": 19,
+     "letter": "T",
+     "header": "Purchase Date",
+     "raw": "Purchase Date",
+     "sample": "2014-01-01",
+     "list": null
+    },
+    {
+     "i": 20,
+     "letter": "U",
+     "header": "Purchase Price",
+     "raw": "Purchase Price",
+     "sample": "8.95",
+     "list": null
+    },
+    {
+     "i": 21,
+     "letter": "V",
+     "header": "Renewal Price",
+     "raw": "Renewal Price",
+     "sample": "9.95",
+     "list": null
+    },
+    {
+     "i": 22,
+     "letter": "W",
+     "header": "Sold Date",
+     "raw": "Sold Date",
+     "sample": "2021-09-01",
+     "list": null
+    },
+    {
+     "i": 23,
+     "letter": "X",
+     "header": "Sold Price",
+     "raw": "Sold Price",
+     "sample": "5000",
+     "list": null
+    },
+    {
+     "i": 24,
+     "letter": "Y",
+     "header": "Sold Net",
+     "raw": "Sold Net",
+     "sample": "4000.89",
+     "list": null
+    },
+    {
+     "i": 25,
+     "letter": "Z",
+     "header": "Notes",
+     "raw": "Notes",
+     "sample": "Some notes about this domain.",
+     "list": null
+    }
+   ],
+   "exampleRows": 2,
+   "subRows": [],
+   "preamble": [],
+   "csv": {
+    "delimiter": ",",
+    "bom": false,
+    "eol": "\n",
+    "quoteHeader": false,
+    "endsWithNewline": true
+   },
+   "notes": []
+  },
+  "b64": "RG9tYWluLFByaWNlLEZsb29yIFByaWNlLEFsbG93IE9mZmVycyxNaW4gT2ZmZXIsQWxsb3cgSW5zdGFsbG1lbnRzLE1heCBJbnN0YWxsbWVudHMsQ3VycmVuY3ksR3JvdXBzLEhlYWRsaW5lLERlc2NyaXB0aW9uLFNob3cgaW4gUG9ydGZvbGlvLENvbnRhY3QgRW1haWwsQ3VzdG9tIEJ1eSBVcmwsQ3VzdG9tIEJ1eSBMYWJlbCxDdXN0b20gQ29udGFjdCBVcmwsQ3VzdG9tIENvbnRhY3QgTGFiZWwsR0EgVGFnLFJlZGlyZWN0IFVSTCxQdXJjaGFzZSBEYXRlLFB1cmNoYXNlIFByaWNlLFJlbmV3YWwgUHJpY2UsU29sZCBEYXRlLFNvbGQgUHJpY2UsU29sZCBOZXQsTm90ZXMKRG9tYWluRm9yU2FsZS5vcmcsMTAwMDAsODAwMCwxLDUwMDAsMSw2MCxVU0QsUHJlbWl1bXxCcmFuZGFibGUsIntkb21haW59IGlzIGZvciBzYWxlISIsIkV2ZXJ5IGdyZWF0IGlkZWEgZGVzZXJ2ZXMgYSBncmVhdCBkb21haW4uIiwxLGJyb2tlckBkb21haW4uY29tLCJodHRwczovL3N0cmlwZS5jb20vYnV5L3tkb21haW59IiwiQnV5IHdpdGggU3RyaXBlIiwiaHR0cHM6Ly9icm9rZXIuY29tL2Zvcm0ve2RvbWFpbn0iLCJQcmljZSBSZXF1ZXN0IiwiVUEtMDAwMDAwMDAtMCIsImh0dHBzOi8vZGFuLmNvbS9idXktZG9tYWluL3tkb21haW59IiwyMDE0LTAxLTAxLDguOTUsOS45NSwsLCwiU29tZSBub3RlcyBhYm91dCB0aGlzIGRvbWFpbi4iClNvbGREb21haW4ub3JnLCwsLCwsLEVVUiwsLCwsLCwsLCwsLDIwMTQtMDEtMDEsOC45NSw5Ljk1LDIwMjEtMDktMDEsNTAwMCw0MDAwLjg5LCJTb2xkIHZpYSBFc2Nyb3cuY29tLiIK"
  }
 };

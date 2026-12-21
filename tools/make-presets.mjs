@@ -18,6 +18,7 @@ const FILES = {
   dynadot: "dynadot-import-listings.xlsx",
   namepros: "namepros-domains.csv",
   domaineasy: "domaineasy-domain-list.csv",
+  aftermarket: "aftermarket-domainio.csv",
 };
 const out = {};
 for (const [id, file] of Object.entries(FILES)) {

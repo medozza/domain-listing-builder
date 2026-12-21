@@ -326,6 +326,24 @@ test("DomainEasy: Contact Type always filled, LTO Term 0 when off, Theme set", a
   assert.equal(t.exampleRows, 6);
 });
 
+test("Aftermarket.com Domainio CSV", async () => {
+  const { profile } = presetProfile("aftermarket");
+  const doms = [{ ...DOMAINS[3], category: "Brandable, Beauty" }, DOMAINS[1]];
+  const f = await renderFile(buildExport(profile, doms, { settings: SETTINGS }), null, new Date(2026, 11, 21));
+  const rows = parseCSV(f.data);
+  const h = rows[0];
+  assert.equal(h.length, 26);
+  const cell = (r, n) => rows[r][h.indexOf(n)];
+  assert.equal(cell(1, "Domain"), "Zinaty.com");
+  assert.equal(cell(1, "Allow Offers"), "1");
+  assert.equal(cell(1, "Allow Installments"), "1");
+  assert.equal(cell(1, "Max Installments"), "24");
+  assert.equal(cell(1, "Groups"), "Brandable|Beauty");
+  assert.equal(cell(1, "Currency"), "USD");
+  assert.equal(cell(2, "Price"), "");
+  assert.equal(cell(2, "Notes"), "");
+});
+
 test("only changes since the last file", () => {
   const { profile } = presetProfile("afternic");
   const first = buildExport(profile, DOMAINS, { settings: SETTINGS });
