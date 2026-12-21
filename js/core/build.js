@@ -101,6 +101,7 @@ export function cellValue(rule, e) {
   if (!rule || rule.src === "blank") return "";
   if (rule.when === "bin" && !e.saleBin) return "";
   if (rule.when === "offer" && !e.saleOffer) return "";
+  if (rule.when === "lto" && truthy(e.lto) !== true) return "";
   let v = rule.src === "fixed" ? String(rule.fixed ?? "").replace(/\{domain\}/gi, e.domain) : fieldValue(e, rule.field);
   if (typeof v === "string") v = v.replace(/\{domain\}/gi, e.domain);
   const map = rule.map || {};

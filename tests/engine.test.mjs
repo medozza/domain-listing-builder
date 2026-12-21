@@ -232,6 +232,15 @@ test("DomainAgents: no header, name alone when there is no price", async () => {
   assert.ok(eur.rows[0].issues.some((i) => /takes USD only/.test(i.msg)));
 });
 
+test("Spaceship SellerHub CSV", async () => {
+  const { profile } = presetProfile("spaceship");
+  const f = await renderFile(buildExport(profile, DOMAINS, { settings: SETTINGS }), null, new Date(2026, 11, 21));
+  // LTO Period only for Zinaty (lease to own on); no price for JouleOS (offers only); no line break at the end, like the example
+  assert.equal(f.data, "Domain,Offer Minimum,Buy Now Price,LTO Period,Downpayment %,For Sale Page\nAgentIntranet.com,100,7500,,,on\nJouleOS.com,500,,,,on\nZinaty.com,10,2500,24,,on");
+  const t = await analyzeTemplate("sh.csv", await tpl("spaceship-sellerhub.csv"));
+  assert.deepEqual(newProfile("SH", t).cols.map((c) => c.field), ["domain", "min", "price", "lto_months", "", ""]);
+});
+
 test("only changes since the last file", () => {
   const { profile } = presetProfile("afternic");
   const first = buildExport(profile, DOMAINS, { settings: SETTINGS });

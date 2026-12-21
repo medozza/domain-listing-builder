@@ -13,6 +13,7 @@ const FILES = {
   perfectdomains: "perfectdomains.csv",
   daaz: "daaz.csv",
   domainagents: "domainagents.csv",
+  spaceship: "spaceship-sellerhub.csv",
 };
 const out = {};
 for (const [id, file] of Object.entries(FILES)) {

@@ -710,5 +710,75 @@ export const PRESET_DATA = {
    "notes": []
   },
   "b64": "ZG9tYWluMS5jb20sMTIzNDUKZG9tYWluMi5jb20sMTIzNDUK"
+ },
+ "spaceship": {
+  "template": {
+   "file": "spaceship-sellerhub.csv",
+   "kind": "csv",
+   "sheet": "",
+   "sheets": [],
+   "headerRow": 1,
+   "cols": [
+    {
+     "i": 0,
+     "letter": "A",
+     "header": "Domain",
+     "raw": "Domain",
+     "sample": "mydomain1.com",
+     "list": null
+    },
+    {
+     "i": 1,
+     "letter": "B",
+     "header": "Offer Minimum",
+     "raw": "Offer Minimum",
+     "sample": "3333",
+     "list": null
+    },
+    {
+     "i": 2,
+     "letter": "C",
+     "header": "Buy Now Price",
+     "raw": "Buy Now Price",
+     "sample": "4444",
+     "list": null
+    },
+    {
+     "i": 3,
+     "letter": "D",
+     "header": "LTO Period",
+     "raw": "LTO Period",
+     "sample": "",
+     "list": null
+    },
+    {
+     "i": 4,
+     "letter": "E",
+     "header": "Downpayment %",
+     "raw": "Downpayment %",
+     "sample": "",
+     "list": null
+    },
+    {
+     "i": 5,
+     "letter": "F",
+     "header": "For Sale Page",
+     "raw": "For Sale Page",
+     "sample": "on",
+     "list": null
+    }
+   ],
+   "exampleRows": 2,
+   "preamble": [],
+   "csv": {
+    "delimiter": ",",
+    "bom": false,
+    "eol": "\n",
+    "quoteHeader": false,
+    "endsWithNewline": false
+   },
+   "notes": []
+  },
+  "b64": "RG9tYWluLE9mZmVyIE1pbmltdW0sQnV5IE5vdyBQcmljZSxMVE8gUGVyaW9kLERvd25wYXltZW50ICUsRm9yIFNhbGUgUGFnZQpteWRvbWFpbjEuY29tLDMzMzMsNDQ0NCwsLG9uCm15ZG9tYWluMi5jb20sNDAwLDEwMDAsLCxvZmY="
  }
 };

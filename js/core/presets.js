@@ -120,6 +120,22 @@ export const PRESETS = [
     removal: { enabled: false, cols: {} },
     notes: "On DomainAgents' Upload Domains page (Upload A CSV File), choose the portfolio and the Default Minimum Offer there: the file only carries each domain and its Buy It Now price in USD. Domains without a price go in as the name alone. Remove sold names under Manage Domains.",
   },
+  {
+    id: "spaceship", name: "Spaceship",
+    blurb: "SellerHub import CSV: offer minimum, buy now, lease to own, sale page.",
+    out: "csv", csv: { bom: false, eol: "\n" }, currency: "USD",
+    lists: { 5: ["on", "off"] },
+    cols: [
+      field("domain", { req: true }),
+      money("min"),
+      money("price", { when: "bin" }),
+      field("lto_months", { fmt: "integer", when: "lto" }),
+      blank(),
+      fixed("on"),
+    ],
+    removal: { enabled: false, cols: {} },
+    notes: "Import in Spaceship's SellerHub (Domains, Import domains). For Sale Page is set to on for every domain; set it to off under Columns if you use your own for-sale pages. LTO Period is filled only for domains with lease to own on. Domains registered elsewhere need SellerHub's ownership check before they list. Remove sold names in SellerHub.",
+  },
 ];
 
 /** A full profile for a preset, ready to save. */
