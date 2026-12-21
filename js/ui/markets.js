@@ -1,6 +1,6 @@
 // Marketplaces: add one from a preset or from its own template file, and set how each column is filled.
 import { esc, str, clone, num } from "../core/util.js";
-import { FIELDS, FORMATS, STATUS, SALE_TYPES, YES_NO, MARKET_FIELDS, fieldLabel, FIELD } from "../core/fields.js";
+import { FIELDS, FORMATS, STATUS, SALE_TYPES, YES_NO, MARKET_FIELDS, DERIVED_FIELDS, fieldLabel, FIELD } from "../core/fields.js";
 import { analyzeTemplate, diffTemplates } from "../core/template.js";
 import { newProfile, remapRules, buildExport } from "../core/build.js";
 import { PRESETS, presetProfile } from "../core/presets.js";
@@ -126,6 +126,7 @@ const SRC_OPTS = () => {
   return `<option value="blank">Leave empty</option><option value="fixed">Same value for every domain</option>
     <optgroup label="From your domain list">${FIELDS.map((f) => `<option value="f:${f.id}">${esc(f.label)}</option>`).join("")}</optgroup>
     ${custom.length ? `<optgroup label="Your extra fields">${custom.map((c) => `<option value="f:x:${esc(c)}">${esc(c)}</option>`).join("")}</optgroup>` : ""}
+    <optgroup label="Worked out">${DERIVED_FIELDS.map((f) => `<option value="f:${f.id}">${esc(f.label)}</option>`).join("")}</optgroup>
     <optgroup label="Per marketplace">${MARKET_FIELDS.map((f) => `<option value="f:${f.id}">${esc(f.label)}</option>`).join("")}</optgroup>`;
 };
 function srcValue(r) { return r.src === "field" ? "f:" + r.field : r.src; }

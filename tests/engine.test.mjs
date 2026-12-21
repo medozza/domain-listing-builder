@@ -310,6 +310,22 @@ test("a NamePros export imports into the master list without its notes row", asy
   assert.equal(res.records[0].min, 99);
 });
 
+test("DomainEasy: Contact Type always filled, LTO Term 0 when off, Theme set", async () => {
+  const { profile } = presetProfile("domaineasy");
+  const doms = [...DOMAINS, { key: "binonly.com", domain: "BinOnly.com", status: "For sale", price: 900, sale_type: "Buy now", lto: "No", x: {}, mk: {} }];
+  const b = buildExport(profile, doms, { settings: SETTINGS });
+  const f = await renderFile(b, null, new Date(2026, 11, 21));
+  const lines = f.data.split("\r\n");
+  assert.equal(lines[0], "*Domain,Min Offer,BIN,Contact Type,LTO Term,*Theme,Color,Description,Balloon First %,Balloon Last %,Deposit %,Deposit Enabled,Balloon Enabled,Equal Monthly Enabled");
+  assert.equal(lines[1], "AgentIntranet.com,100,7500,Make Offer,,Minimal,,,,,,,,");
+  assert.equal(lines[2], "JouleOS.com,500,,Make Offer,,Minimal,,,,,,,,");
+  assert.equal(lines[3], 'Zinaty.com,10,2500,Make Offer,24,Minimal,,"Short, easy to say in Arabic and English, for Zinaty.com.",,,,,,');
+  assert.equal(lines[4], "BinOnly.com,,900,Contact Owner,0,Minimal,,,,,,,,");
+  assert.ok(!f.data.endsWith("\r\n")); // like DomainEasy's own CSV
+  const t = await analyzeTemplate("de.csv", await tpl("domaineasy-domain-list.csv"));
+  assert.equal(t.exampleRows, 6);
+});
+
 test("only changes since the last file", () => {
   const { profile } = presetProfile("afternic");
   const first = buildExport(profile, DOMAINS, { settings: SETTINGS });

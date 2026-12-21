@@ -68,6 +68,7 @@ export function effective(d, profile, settings = {}) {
     price, min, floor, currency: (d.currency || settings.currency || "USD").toUpperCase(),
     sale_type: sale, saleBin: sale !== "Make offer", saleOffer: sale !== "Buy now",
     lto: d.lto || "", lto_months: d.lto_months ?? null,
+    lto_term: d.lto === "Yes" ? d.lto_months ?? "" : d.lto === "No" ? 0 : "",
     category: d.category || "", description: d.description || "", notes: d.notes || "",
     listing_url: mk.url || "", x: d.x || {},
     include: mk.inc || "",

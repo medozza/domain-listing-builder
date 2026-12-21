@@ -17,6 +17,7 @@ const FILES = {
   unstoppable: "unstoppable-bulk-listing.csv",
   dynadot: "dynadot-import-listings.xlsx",
   namepros: "namepros-domains.csv",
+  domaineasy: "domaineasy-domain-list.csv",
 };
 const out = {};
 for (const [id, file] of Object.entries(FILES)) {

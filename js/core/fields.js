@@ -22,10 +22,12 @@ export const FIELDS = [
 export const FIELD = Object.fromEntries(FIELDS.map((f) => [f.id, f]));
 /** Extra fields only marketplaces use, filled from each domain's marketplace settings. */
 export const MARKET_FIELDS = [{ id: "listing_url", label: "Listing URL (this marketplace)" }];
+/** Values worked out from other fields. */
+export const DERIVED_FIELDS = [{ id: "lto_term", label: "Lease-to-own months (0 when lease to own is off)" }];
 
 export const customId = (name) => "x:" + name;
 export const isCustom = (id) => typeof id === "string" && id.startsWith("x:");
-export const fieldLabel = (id) => (isCustom(id) ? id.slice(2) : FIELD[id]?.label || MARKET_FIELDS.find((f) => f.id === id)?.label || id);
+export const fieldLabel = (id) => (isCustom(id) ? id.slice(2) : FIELD[id]?.label || [...MARKET_FIELDS, ...DERIVED_FIELDS].find((f) => f.id === id)?.label || id);
 
 /** Best master field for a column header, or "" when nothing fits. */
 export function guessField(header, customNames = []) {

@@ -1,0 +1,7 @@
+*Domain,Min Offer,BIN,Contact Type,LTO Term,*Theme,Color,Description,Balloon First %,Balloon Last %,Deposit %,Deposit Enabled,Balloon Enabled,Equal Monthly Enabled
+An-Example34.com,80000,100000,,80,Brandable,Blue,This is an example domain description.,25,40,15,TRUE,TRUE,FALSE
+An-example33.com,25000,50000,Make Offer,60,Financing,Yellow,This is an example domain description.,,,25,TRUE,FALSE,TRUE
+An-EXAMPLE28.com,250,10000,Contact Owner,36,Minimal,,,5,65,,,TRUE,TRUE
+an-example44.com,,,Make Offer,,Minimal,Purple,,,,,,,
+an-example54.com,,,Price Request,,Minimal,Rose,,,,,,,
+an-example65.com,,2500,Price Request,,Default,Green,,,,,,,

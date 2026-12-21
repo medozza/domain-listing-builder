@@ -197,6 +197,26 @@ export const PRESETS = [
     removalByHeader: { "For sale": "unlisted" },
     notes: "In NamePros: Import domain names, CSV file upload, choose this file, Preview, then Add domains. The file keeps all of NamePros' columns and its second header row, so it is read as your own export and every column is matched for you. Only filled cells change anything: everything else is left empty, which keeps each lander setting as it is (writing (inherit) would reset it to your account setting). Prices are whole US dollars. New domains are added and checked for verification; domains not in the file are left alone. Don't use Re-run import on an older file: it applies every value in it again.",
   },
+  {
+    id: "domaineasy", name: "DomainEasy",
+    blurb: "Bulk upload CSV (Domain List sheet): BIN, offers, lease to own, theme.",
+    out: "csv", csv: { bom: false, eol: "\r\n" },
+    lists: { 3: ["Contact Owner", "Make Offer", "Price Request"], 4: ["0", "12", "24", "36", "60", "80"], 5: ["Default", "Minimal", "Brandable", "Financing"], 6: ["Yellow", "Purple", "Blue", "Rose", "Green", "Orange"] },
+    cols: [
+      field("domain", { req: true }),
+      money("min", { when: "offer" }),
+      money("price", { when: "bin" }),
+      // a blank Contact Type means Price Request, which can't be used with a BIN, so it is always filled
+      field("sale_type", { map: { "Buy now": "Contact Owner", "Make offer": "Make Offer", "Buy now or offer": "Make Offer" } }),
+      field("lto_term"),
+      fixed("Minimal", { req: true }),
+      blank(),
+      field("description"),
+      blank(), blank(), blank(), blank(), blank(), blank(),
+    ],
+    removal: { enabled: false, cols: {} },
+    notes: "Upload in DomainEasy: My Domains, Add Domains, Bulk Upload, then Continue. Listings go live once the domains use the nameservers ns1.domaineasy.com and ns2.domaineasy.com. Contact Type is always filled, because a blank cell means Price Request and that can't be used with a BIN. Theme is required and set to Minimal; a bulk upload sets each sales page's look, so change Theme (and Color) under Columns to the look you use. LTO Term is 0 where lease to own is off; DomainEasy only takes 0, 12, 24, 36, 60 or 80 months. Balloon, deposit and equal-monthly settings are left blank, so your account settings apply. Remove sold names under My Domains.",
+  },
 ];
 
 /** A full profile for a preset, ready to save. */
