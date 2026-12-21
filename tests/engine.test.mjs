@@ -227,6 +227,24 @@ test("DNX CSV: Domain, Asking Price, Reserve Price, Min Offer", async () => {
   assert.deepEqual(newProfile("DNX", t).cols.map((c) => c.field), ["domain", "price", "floor", "min"]);
 });
 
+test("Above.com: quoted template, Bin Active from sale type", async () => {
+  const { profile } = presetProfile("above");
+  const doms = DOMAINS.map((d, i) => (i === 0 ? { ...d, floor: 5000 } : d));
+  const f = await renderFile(buildExport(profile, doms, { settings: SETTINGS }), null, new Date(2026, 11, 21));
+  const lines = f.data.split("\n");
+  assert.equal(lines[0], '"Domain Name","Paid","Acquired Date","Reserve","Min Offer","BIN","Adult Based Domain","Authcode","Bin Active"');
+  assert.equal(lines[1], '"AgentIntranet.com","","","5000","100","7500","N","","Y"');
+  assert.equal(lines[2], '"JouleOS.com","","","","500","","N","","N"');
+  assert.ok(f.data.endsWith("\n") && !/\r/.test(f.data));
+  const t = await analyzeTemplate("above.csv", await tpl("above-domain-upload-template.csv"));
+  assert.equal(t.csv.quoteAll, true);
+  // Above's own export: empty first column on every row, "USD $2,222" prices
+  const grid = parseCSV(',Domain,Minimum Sale Value,Reserve Price,Buy It Now Price\n,858988.com,USD $100,USD $101,"USD $2,222"\n');
+  const plan = planImport(grid);
+  const r = mergeImport(grid, plan, new Map());
+  assert.deepEqual([r.added, r.records[0].min, r.records[0].floor, r.records[0].price], [1, 100, 101, 2222]);
+});
+
 test("Daaz CSV", async () => {
   const { profile } = presetProfile("daaz");
   const f = await renderFile(buildExport(profile, DOMAINS, { settings: SETTINGS }), null, new Date(2026, 11, 21));

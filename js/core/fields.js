@@ -9,7 +9,7 @@ export const FIELDS = [
   { id: "domain", label: "Domain", kind: "text", syn: ["domain", "domain name", "domains", "domainname", "name", "url"] },
   { id: "status", label: "Status", kind: "enum", values: STATUS, syn: ["status", "listing status", "for sale"] },
   { id: "price", label: "Buy now price", kind: "money", syn: ["price", "buy now price", "buy now", "bin", "bin price", "buy it now", "buy it now price", "asking price", "list price", "listing price", "sale price", "fixed price", "selling price", "desired price"] },
-  { id: "min", label: "Minimum offer", kind: "money", syn: ["min offer", "minimum offer", "offer minimum", "min", "minimum", "minimum price", "min price", "minimum bid", "starting offer"] },
+  { id: "min", label: "Minimum offer", kind: "money", syn: ["min offer", "minimum offer", "offer minimum", "min", "minimum", "minimum price", "min price", "minimum bid", "min bid", "starting offer", "minimum sale value"] },
   { id: "floor", label: "Floor price", kind: "money", syn: ["floor", "floor price", "reserve", "reserve price", "auto accept price", "accept price"] },
   { id: "currency", label: "Currency", kind: "text", syn: ["currency", "cur", "currency code"] },
   { id: "sale_type", label: "Sale type", kind: "enum", values: SALE_TYPES, syn: ["sale type", "selling option", "sale setting", "sales option", "listing type", "price type", "sale option", "sale mode"] },

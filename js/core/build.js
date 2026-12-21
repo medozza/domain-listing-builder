@@ -20,6 +20,7 @@ export function newProfile(name, template, customNames = []) {
       eol: template.csv?.eol || "\r\n",
       bom: template.kind === "csv" ? !!template.csv?.bom : true,
       quoteHeader: !!template.csv?.quoteHeader,
+      quoteAll: !!template.csv?.quoteAll,
       trailingNewline: template.csv?.endsWithNewline !== false,
       keepAbove: template.headerRow > 1,
       keepBelow: !!template.subRows?.length,
@@ -250,9 +251,9 @@ export async function renderFile(built, templateBytes, when = new Date()) {
   let text;
   if (above.length) {
     const top = toCSV(null, above, { delimiter: c.delimiter, eol: c.eol, trailingNewline: true });
-    text = (c.bom ? "\ufeff" : "") + top + toCSV(header, body, { delimiter: c.delimiter, eol: c.eol, quoteHeader: c.quoteHeader, trailingNewline: c.trailingNewline });
+    text = (c.bom ? "\ufeff" : "") + top + toCSV(header, body, { delimiter: c.delimiter, eol: c.eol, quote: c.quoteAll ? "all" : "minimal", quoteHeader: c.quoteHeader, trailingNewline: c.trailingNewline });
   } else {
-    text = toCSV(header, body, { delimiter: c.delimiter, eol: c.eol, bom: c.bom, quoteHeader: c.quoteHeader, trailingNewline: c.trailingNewline });
+    text = toCSV(header, body, { delimiter: c.delimiter, eol: c.eol, bom: c.bom, quote: c.quoteAll ? "all" : "minimal", quoteHeader: c.quoteHeader, trailingNewline: c.trailingNewline });
   }
   return { name: base + ".csv", data: text, type: "csv" };
 }

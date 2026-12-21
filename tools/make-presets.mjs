@@ -22,6 +22,7 @@ const FILES = {
   fruits: "fruits-import.csv",
   nameshift: "nameshift-import.csv",
   dnx: "dnx-import.csv",
+  above: "above-domain-upload-template.csv",
   namegulf: "namegulf-paste.txt",
   gname: "gname-paste.txt",
   fourcn: "4cn-paste.txt",

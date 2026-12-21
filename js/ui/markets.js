@@ -263,6 +263,7 @@ function editor() {
         <label class="chk"><input type="checkbox" data-chg="edCsv" data-k="bom" ${csv.bom ? "checked" : ""}> Start with a BOM (helps Excel show accents; some uploaders reject it)</label>
         <label class="chk"><input type="checkbox" data-chg="edCsv" data-k="trailingNewline" ${csv.trailingNewline !== false ? "checked" : ""}> End with a line break</label>
         <label class="chk"><input type="checkbox" data-chg="edCsv" data-k="trimTrailing" ${csv.trimTrailing ? "checked" : ""}> Drop empty cells at the end of a row</label>
+        <label class="chk"><input type="checkbox" data-chg="edCsv" data-k="quoteAll" ${csv.quoteAll ? "checked" : ""}> Put quotes around every cell</label>
         ${t.headerRow > 1 ? `<label class="chk"><input type="checkbox" data-chg="edCsv" data-k="keepAbove" ${csv.keepAbove ? "checked" : ""}> Keep the template's lines above the header</label>` : ""}
         ${t.subRows?.length ? `<label class="chk"><input type="checkbox" data-chg="edCsv" data-k="keepBelow" ${csv.keepBelow !== false ? "checked" : ""}> Keep the template's ${t.subRows.length === 1 ? "row" : `${t.subRows.length} rows`} under the header (column notes)</label>` : ""}
       </div>` : ""}

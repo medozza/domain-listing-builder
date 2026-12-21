@@ -280,6 +280,21 @@ export const PRESETS = [
     notes: "DNX: My Domains > Import > Import from CSV (one .csv file, header row required). DNX then asks you to pick the Domain column and, step by step, the Asking Price, Reserve Price and Min Offer columns: pick the matching names (any price step can be skipped). Prices must be plain numbers. Values in the file can replace prices already saved at DNX. Import > Add manually only takes domain names, one per line, no prices. Mark sold names in DNX itself.",
   },
   {
+    id: "above", name: "Above.com",
+    blurb: "Domain-Upload-Template CSV: Reserve, Min Offer, BIN, Bin Active (every cell in quotes).",
+    out: "csv", csv: { bom: false, eol: "\n", quoteHeader: true, quoteAll: true }, currency: "USD",
+    byHeader: {
+      "Domain Name": field("domain", { req: true }),
+      Reserve: money("floor"),
+      "Min Offer": money("min"),
+      BIN: money("price", { when: "bin" }),
+      "Adult Based Domain": fixed("N"),
+      "Bin Active": field("sale_type", { map: { "Buy now": "Y", "Buy now or offer": "Y", "Make offer": "N" } }),
+    },
+    removal: { enabled: false, cols: {} },
+    notes: "Above.com: Portfolio Manager > Add Domains. New names: Add New Domains, upload this file (CSV or TXT, under 5 MB, UTF-8), pick the folder ((ForSale), (Brokered) or your own), Add Domains. Price changes for names already there: Update Existing Domains > Only Update Domain Datapoints (or Update Domain Datapoints and Move Folders to move them too); a name that isn't there yet is created in the selected folder. Above says a file overwrites the saved data of names already in your account, so Paid, Acquired Date and Authcode, left empty here, may be cleared: try one name first. Bin Active is Y when the domain has a buy now price, N for offers only. Above lists added names as Make Offer by default. To take names off sale set For Sale to N in My Domains For Sale, or use Remove Domains.",
+  },
+  {
     id: "namegulf", name: "NameGulf",
     blurb: "Paste box: one domain per line, 10 at a time.",
     out: "paste", batch: 10, csv: {}, labels: ["Domain"],

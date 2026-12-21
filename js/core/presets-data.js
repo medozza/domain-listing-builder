@@ -319,6 +319,7 @@ export const PRESET_DATA = {
     "bom": false,
     "eol": "\n",
     "quoteHeader": false,
+    "quoteAll": false,
     "endsWithNewline": true
    },
    "notes": []
@@ -540,6 +541,7 @@ export const PRESET_DATA = {
     "bom": false,
     "eol": "\r\n",
     "quoteHeader": false,
+    "quoteAll": false,
     "endsWithNewline": true
    },
    "notes": []
@@ -587,6 +589,7 @@ export const PRESET_DATA = {
     "bom": false,
     "eol": "\n",
     "quoteHeader": false,
+    "quoteAll": false,
     "endsWithNewline": false
    },
    "notes": []
@@ -674,6 +677,7 @@ export const PRESET_DATA = {
     "bom": false,
     "eol": "\n",
     "quoteHeader": false,
+    "quoteAll": false,
     "endsWithNewline": true
    },
    "notes": []
@@ -713,6 +717,7 @@ export const PRESET_DATA = {
     "bom": false,
     "eol": "\n",
     "quoteHeader": false,
+    "quoteAll": false,
     "endsWithNewline": true
    },
    "notes": []
@@ -784,6 +789,7 @@ export const PRESET_DATA = {
     "bom": false,
     "eol": "\n",
     "quoteHeader": false,
+    "quoteAll": false,
     "endsWithNewline": false
    },
    "notes": []
@@ -879,6 +885,7 @@ export const PRESET_DATA = {
     "bom": false,
     "eol": "\n",
     "quoteHeader": false,
+    "quoteAll": false,
     "endsWithNewline": false
    },
    "notes": []
@@ -1602,6 +1609,7 @@ export const PRESET_DATA = {
     "bom": false,
     "eol": "\r\n",
     "quoteHeader": false,
+    "quoteAll": false,
     "endsWithNewline": true
    },
    "notes": []
@@ -1737,6 +1745,7 @@ export const PRESET_DATA = {
     "bom": false,
     "eol": "\r\n",
     "quoteHeader": false,
+    "quoteAll": false,
     "endsWithNewline": false
    },
    "notes": []
@@ -1968,6 +1977,7 @@ export const PRESET_DATA = {
     "bom": false,
     "eol": "\n",
     "quoteHeader": false,
+    "quoteAll": false,
     "endsWithNewline": true
    },
    "notes": []
@@ -2031,6 +2041,7 @@ export const PRESET_DATA = {
     "bom": false,
     "eol": "\n",
     "quoteHeader": false,
+    "quoteAll": false,
     "endsWithNewline": false
    },
    "notes": []
@@ -2142,6 +2153,7 @@ export const PRESET_DATA = {
     "bom": false,
     "eol": "\n",
     "quoteHeader": false,
+    "quoteAll": false,
     "endsWithNewline": false
    },
    "notes": []
@@ -2197,11 +2209,108 @@ export const PRESET_DATA = {
     "bom": false,
     "eol": "\n",
     "quoteHeader": false,
+    "quoteAll": false,
     "endsWithNewline": true
    },
    "notes": []
   },
   "b64": "RG9tYWluLEFza2luZyBQcmljZSxSZXNlcnZlIFByaWNlLE1pbiBPZmZlcgpleGFtcGxlMS5jb20sNTAwMCwyNTAwLDUwMApleGFtcGxlMi5jb20sMjUwMCwsMjUwCg=="
+ },
+ "above": {
+  "template": {
+   "file": "above-domain-upload-template.csv",
+   "kind": "csv",
+   "sheet": "",
+   "sheets": [],
+   "headerRow": 1,
+   "cols": [
+    {
+     "i": 0,
+     "letter": "A",
+     "header": "Domain Name",
+     "raw": "Domain Name",
+     "sample": "example.com",
+     "list": null
+    },
+    {
+     "i": 1,
+     "letter": "B",
+     "header": "Paid",
+     "raw": "Paid",
+     "sample": "50.00",
+     "list": null
+    },
+    {
+     "i": 2,
+     "letter": "C",
+     "header": "Acquired Date",
+     "raw": "Acquired Date",
+     "sample": "2000-12-27",
+     "list": null
+    },
+    {
+     "i": 3,
+     "letter": "D",
+     "header": "Reserve",
+     "raw": "Reserve",
+     "sample": "130",
+     "list": null
+    },
+    {
+     "i": 4,
+     "letter": "E",
+     "header": "Min Offer",
+     "raw": "Min Offer",
+     "sample": "100",
+     "list": null
+    },
+    {
+     "i": 5,
+     "letter": "F",
+     "header": "BIN",
+     "raw": "BIN",
+     "sample": "150",
+     "list": null
+    },
+    {
+     "i": 6,
+     "letter": "G",
+     "header": "Adult Based Domain",
+     "raw": "Adult Based Domain",
+     "sample": "N",
+     "list": null
+    },
+    {
+     "i": 7,
+     "letter": "H",
+     "header": "Authcode",
+     "raw": "Authcode",
+     "sample": "@u8hc0d3",
+     "list": null
+    },
+    {
+     "i": 8,
+     "letter": "I",
+     "header": "Bin Active",
+     "raw": "Bin Active",
+     "sample": "Y",
+     "list": null
+    }
+   ],
+   "exampleRows": 1,
+   "subRows": [],
+   "preamble": [],
+   "csv": {
+    "delimiter": ",",
+    "bom": false,
+    "eol": "\n",
+    "quoteHeader": true,
+    "quoteAll": true,
+    "endsWithNewline": true
+   },
+   "notes": []
+  },
+  "b64": "IkRvbWFpbiBOYW1lIiwiUGFpZCIsIkFjcXVpcmVkIERhdGUiLCJSZXNlcnZlIiwiTWluIE9mZmVyIiwiQklOIiwiQWR1bHQgQmFzZWQgRG9tYWluIiwiQXV0aGNvZGUiLCJCaW4gQWN0aXZlIgoiZXhhbXBsZS5jb20iLCI1MC4wMCIsIjIwMDAtMTItMjciLCIxMzAiLCIxMDAiLCIxNTAiLCJOIiwiQHU4aGMwZDMiLCJZIgo="
  },
  "namegulf": {
   "template": {
@@ -2228,6 +2337,7 @@ export const PRESET_DATA = {
     "bom": false,
     "eol": "\n",
     "quoteHeader": false,
+    "quoteAll": false,
     "endsWithNewline": true
    },
    "notes": []
@@ -2283,6 +2393,7 @@ export const PRESET_DATA = {
     "bom": false,
     "eol": "\n",
     "quoteHeader": false,
+    "quoteAll": false,
     "endsWithNewline": true
    },
    "notes": []
@@ -2314,6 +2425,7 @@ export const PRESET_DATA = {
     "bom": false,
     "eol": "\n",
     "quoteHeader": false,
+    "quoteAll": false,
     "endsWithNewline": true
    },
    "notes": []

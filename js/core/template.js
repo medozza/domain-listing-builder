@@ -31,7 +31,9 @@ export function subRowsAfter(grid, headerRow) {
   if (!headerRow) return out;
   for (let r = headerRow; r < grid.length && out.length < 5; r++) {
     const row = grid[r] || [];
-    if (str(row[0]) === "" && row.slice(1).some((c) => str(c) !== "")) out.push(row);
+    // a notes row has an empty first cell and no domain name in it (Above.com's exports
+    // leave their first column empty on every data row)
+    if (str(row[0]) === "" && row.slice(1).some((c) => str(c) !== "") && !row.some((c) => /^[^\s,]+\.[a-z]{2,}$/i.test(str(c)) && domainKey(str(c)))) out.push(row);
     else break;
   }
   return out;

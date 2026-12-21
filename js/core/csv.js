@@ -19,8 +19,16 @@ export function detectDialect(text) {
   let delimiter = ",";
   for (const d of Object.keys(counts)) if (counts[d] > counts[delimiter]) delimiter = d;
   const quoteHeader = /^"/.test(firstLines[0] || "");
+  // every cell of every data line in quotes, as Above.com's template has it
+  const data = firstLines.slice(1);
+  const quoteAll = quoteHeader && data.length > 0 && data.every((l) => allQuoted(l, delimiter));
   const endsWithNewline = /\r?\n$/.test(body);
-  return { delimiter, bom, eol, quoteHeader, endsWithNewline };
+  return { delimiter, bom, eol, quoteHeader, quoteAll, endsWithNewline };
+}
+
+function allQuoted(line, d) {
+  const esc = d.replace(/[|\\]/g, "\\$&");
+  return new RegExp(`^"(?:[^"]|"")*"(?:${esc}"(?:[^"]|"")*")*$`).test(line.trim());
 }
 
 function splitLine(line, d) {
