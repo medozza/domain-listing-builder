@@ -15,7 +15,7 @@ Every marketplace wants a different file: Afternic a 12-column CSV saved from it
   | Sedo | The Domain Importer workbook, filled in (.xlsx) | Choose **Import** in the Bulk Uploader, never Sync. Takes listings off sale with `Action Type = DELETE`. |
   | Atom | CSV, no header: domain, price | Atom reviews new listings. |
   | Saw.com | CSV saved from the .xltx, with its `#` lines | BIN stays empty for offer-only names. Off sale: `Sale Setting = Not for sale`. |
-  | Deqo | Portfolio import CSV | Sends every domain, with Own / Dropped status. |
+  | Deqo | Portfolio import CSV | Sends every domain (Own / Sold / Dropped). USD only, Buy Now Price at least $95, tags joined with `;`. No Notes column: each Deqo import adds notes again. Leave Estimated Value Source on None unless you want an appraisal saved. |
   | PerfectDomains | CSV: domain, desired price, min offer | `#` header kept, LF line endings. |
   | Daaz | CSV with price, min offer, currency, category | Currency in lower case. |
 

@@ -72,19 +72,20 @@ export const PRESETS = [
   {
     id: "deqo", name: "Deqo",
     blurb: "Portfolio import CSV. Sends every domain, sold and dropped ones too.",
-    out: "csv", csv: { bom: false, eol: "\r\n" }, select: "all",
+    out: "csv", csv: { bom: false, eol: "\r\n" }, select: "all", currency: "USD",
+    lists: { 1: ["Own", "Sold", "Dropped", "Watching"], 2: ["Hold", "Sell", "Drop"] },
     cols: [
       field("domain", { req: true }),
       field("status", { map: { "For sale": "Own", Paused: "Own", Sold: "Sold", Dropped: "Dropped" } }),
       field("x:Strategy", { def: "Sell" }),
-      field("x:Tags"),
-      money("price"),
+      field("x:Tags", { fmt: "semi" }),
+      money("price", { min: 95 }),
       money("min"),
       field("x:Estimated Value"),
       field("x:Dropped Date"),
     ],
     removal: { enabled: false, cols: {} },
-    notes: "Deqo's Status takes Own or Dropped; Sold is sent as Sold (check how Deqo shows it).",
+    notes: "On Deqo's Import page, leave Estimated Value Source on None unless you want these values saved as an appraisal. Imports only add tags, never remove them. Don't add a Notes column: every import adds its notes again. Prices are USD only, and a Buy Now Price under $95 is refused. Sold names only take tags and notes; Dropped names keep their status. New names come in unverified.",
   },
   {
     id: "perfectdomains", name: "PerfectDomains",
@@ -121,6 +122,8 @@ export function presetProfile(id) {
   const prof = newProfile(p.name, t);
   prof.preset = id;
   prof.out = p.out;
+  // values the marketplace accepts, from its documentation, for columns its template has no dropdown for
+  for (const [j, list] of Object.entries(p.lists || {})) if (t.cols[j] && !t.cols[j].list) t.cols[j].list = list;
   prof.cols = t.cols.map((c, j) => ({ ...p.cols[j], i: c.i, header: c.raw || c.header }));
   prof.csv = { ...prof.csv, ...(p.csv || {}) };
   if (!t.headerRow || t.headerRow <= 1) prof.csv.keepAbove = false;

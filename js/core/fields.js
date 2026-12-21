@@ -49,6 +49,7 @@ export const FORMATS = [
   { id: "10", label: "1 / 0" },
   { id: "lower", label: "lower case" },
   { id: "upper", label: "UPPER CASE" },
+  { id: "semi", label: "List with ; between items" },
 ];
 
 /** Canonical status from whatever a file says. Unknown words are kept as typed. */

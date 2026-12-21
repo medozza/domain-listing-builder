@@ -191,6 +191,20 @@ test("Deqo sends every domain with its own status words", async () => {
   assert.equal(lines[3], "SandOnyx.com,Dropped,Sell,,2500,100,,11/24/2026");
 });
 
+test("Deqo's rules: $95 minimum, USD only, its own status and strategy words, ; between tags", () => {
+  const { profile } = presetProfile("deqo");
+  const doms = [
+    { key: "cheap.com", domain: "Cheap.com", status: "For sale", price: 80, currency: "USD", x: { Tags: "short, brandable" }, mk: {} },
+    { key: "euro.com", domain: "Euro.com", status: "For sale", price: 500, currency: "EUR", x: { Strategy: "Keep" }, mk: {} },
+  ];
+  const b = buildExport(profile, doms, { settings: SETTINGS });
+  const [cheap, euro] = b.rows;
+  assert.equal(cheap.cells[3], "short;brandable");
+  assert.ok(cheap.issues.some((i) => /Buy Now Price is below 95/.test(i.msg)));
+  assert.ok(euro.issues.some((i) => /takes USD only/.test(i.msg)));
+  assert.ok(euro.issues.some((i) => /Strategy: "Keep" is not in the template's list/.test(i.msg)));
+});
+
 test("PerfectDomains CSV keeps its # header and LF endings", async () => {
   const { profile } = presetProfile("perfectdomains");
   const f = await renderFile(buildExport(profile, DOMAINS, { settings: SETTINGS }), null, new Date(2026, 11, 21));

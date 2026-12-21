@@ -91,6 +91,7 @@ export function formatValue(v, fmt) {
     }
     case "lower": return String(v).toLowerCase();
     case "upper": return String(v).toUpperCase();
+    case "semi": return String(v).split(/\s*[,;|]\s*/).filter(Boolean).join(";");
     default: return v;
   }
 }
