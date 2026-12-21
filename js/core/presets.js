@@ -253,6 +253,24 @@ export const PRESETS = [
     removal: { enabled: false, cols: {} },
     notes: "Price 0 means the domain takes offers (Fruits' own example), so names with no buy now price go in as 0. Pricing is left empty so your Fruits account's net or gross setting applies; set it to net or gross under Columns to fix it per file. Comment is left empty. Currency comes from your list (USD, EUR, GBP…). Remove sold names in your Fruits account.",
   },
+  {
+    id: "nameshift", name: "Nameshift",
+    blurb: "Nameshift import CSV: buy now, min offer, lease before own, upsert or delete.",
+    out: "csv", csv: { bom: false, eol: "\n" },
+    lists: { 4: ["yes", "no"], 6: ["yes", "no"], 10: ["upsert", "delete"] },
+    byHeader: {
+      domain: field("domain", { req: true, fmt: "lower" }),
+      currency: field("currency"),
+      buy_now: money("price", { when: "bin" }),
+      min_offer: money("min", { when: "offer" }),
+      lease_before_own_enabled: field("lto", { fmt: "yesno" }),
+      lease_before_own_max_months: field("lto_months", { fmt: "integer", when: "lto" }),
+      custom_display_name: field("domain"),
+      action: fixed("upsert", { req: true }),
+    },
+    removalByHeader: { action: "delete" },
+    notes: "Drag the file into Nameshift's Import box. Each row is upserted (added or updated); a domain you tick under Take off sale gets action = delete. The domain goes in lower case and custom_display_name keeps your capitals. Rent and the lease-before-own minimum months are left empty. Nameshift's help page doesn't document this format, so check a couple of domains after the first import.",
+  },
 ];
 
 /** A full profile for a preset, ready to save. */

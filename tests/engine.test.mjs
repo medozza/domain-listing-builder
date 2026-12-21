@@ -350,6 +350,19 @@ test("Fruits CSV: 0 for offers-only names", async () => {
   assert.equal(f.data, "Domain,Price,Currency,Pricing,Comment\nAgentIntranet.com,7500,USD,,\nJouleOS.com,0,USD,,\nZinaty.com,2500,USD,,");
 });
 
+test("Nameshift CSV: upsert rows, delete for take-offs", async () => {
+  const { profile } = presetProfile("nameshift");
+  const b = buildExport(profile, DOMAINS, { settings: SETTINGS, removals: new Set(["sandonyx.com"]) });
+  const f = await renderFile(b, null, new Date(2026, 11, 21));
+  assert.equal(f.data, [
+    "domain,currency,buy_now,min_offer,rent_enabled,rent,lease_before_own_enabled,lease_before_own_min_months,lease_before_own_max_months,custom_display_name,action",
+    "agentintranet.com,USD,7500,100,,,,,,AgentIntranet.com,upsert",
+    "jouleos.com,USD,,500,,,,,,JouleOS.com,upsert",
+    "zinaty.com,USD,2500,10,,,yes,,24,Zinaty.com,upsert",
+    "sandonyx.com,,,,,,,,,,delete",
+  ].join("\n")); // no line break at the end, like Nameshift's example
+});
+
 test("only changes since the last file", () => {
   const { profile } = presetProfile("afternic");
   const first = buildExport(profile, DOMAINS, { settings: SETTINGS });

@@ -20,6 +20,7 @@ const FILES = {
   domaineasy: "domaineasy-domain-list.csv",
   aftermarket: "aftermarket-domainio.csv",
   fruits: "fruits-import.csv",
+  nameshift: "nameshift-import.csv",
 };
 const out = {};
 for (const [id, file] of Object.entries(FILES)) {

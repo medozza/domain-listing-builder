@@ -7,7 +7,7 @@ Every marketplace wants a different file: Afternic a 12-column CSV saved from it
 ## What it does
 
 - **Domains**: import your list from any CSV or Excel file (a Deqo export, a registrar export, your own sheet) or paste it. Columns are matched by name. Importing never deletes anything. You can edit domains one at a time or in bulk, with undo.
-- **Marketplaces**: fifteen ready-made presets, built from the marketplaces' own template files:
+- **Marketplaces**: sixteen ready-made presets, built from the marketplaces' own template files:
 
   | Preset | File it makes | Notes |
   |---|---|---|
@@ -21,6 +21,7 @@ Every marketplace wants a different file: Afternic a 12-column CSV saved from it
   | DomainAgents | CSV, no header: domain, Buy It Now price (USD) | Name alone when there is no price. Portfolio and default minimum offer are chosen on the upload page. |
   | Spaceship | SellerHub import CSV: offer minimum, buy now, LTO period, downpayment %, sale page | LTO Period only for lease-to-own domains. For Sale Page `on` (change under Columns). LF, no line break at the end. |
   | Unstoppable Domains | Bulk listing CSV (List via CSV) | Domain in lower case, Display Name with capitals; Offers Enabled from the sale type; LTO Term only for lease-to-own domains. Off sale: `For Sale = no`. |
+  | Nameshift | Import CSV (domain, currency, buy_now, min_offer, lease before own, display name, action) | `action = upsert`; take-off rows `action = delete`. Domain in lower case, custom_display_name with capitals. Rent left empty. |
   | Fruits | Import CSV: domain, price, currency, net/gross, comment | Price `0` for names without a buy now price (Fruits reads 0 as "takes offers"). Pricing empty = account setting. |
   | Aftermarket.com | Domainio bulk import CSV (26 columns) | Listing columns only: price, floor, Allow Offers (1/0), min offer, installments, currency, Groups (`|` between names), description. Everything else empty. |
   | DomainEasy | Bulk upload CSV (the Domain List sheet saved as CSV) | Contact Type always filled (blank would mean Price Request, which can't go with a BIN). LTO Term 0 when lease to own is off (only 0, 12, 24, 36, 60, 80). Theme required: Minimal, change under Columns. Nameservers ns1/ns2.domaineasy.com. |

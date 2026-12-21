@@ -1,0 +1,4 @@
+domain,currency,buy_now,min_offer,rent_enabled,rent,lease_before_own_enabled,lease_before_own_min_months,lease_before_own_max_months,custom_display_name,action
+example.com,EUR,400,99,yes,100,yes,2,4,Example.com,upsert
+example2.com,GBP,,99,no,,no,,,,upsert
+example3.com,,,,,,,,,,delete

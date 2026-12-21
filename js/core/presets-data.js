@@ -2036,5 +2036,116 @@ export const PRESET_DATA = {
    "notes": []
   },
   "b64": "RG9tYWluLFByaWNlLEN1cnJlbmN5LFByaWNpbmcsQ29tbWVudApleGFtcGxlLmNvbSwxMjM0LFVTRCxuZXQsIkRvbWFpbiB3aXRoIGEgbmV0IHByaWNlIGluICQiCmV4YW1wbGUuY28udWssMCxHQlAsbmV0LCJEb21haW4gd2ljaCBhY2NlcHRzIG5ldCBvZmZlcnMgaW4gwqMiCmV4YW1wbGUuZGUsMzQ1NixFVVIsZ3Jvc3MsIkRvbWFpbiB3aXRoIGEgZ3Jvc3MgcHJpY2UgaW4g4oKsIgpleGFtcGxlLmV1LDExMDAsRVVSLCwiRG9tYWluIHdpdGggYSBwcmljZSBpbiDigqwuIE5ldC9ncm9zcyBpcyBpbmhlcml0ZWQgZnJvbSB0aGUgYWNjb3VudCI="
+ },
+ "nameshift": {
+  "template": {
+   "file": "nameshift-import.csv",
+   "kind": "csv",
+   "sheet": "",
+   "sheets": [],
+   "headerRow": 1,
+   "cols": [
+    {
+     "i": 0,
+     "letter": "A",
+     "header": "domain",
+     "raw": "domain",
+     "sample": "example.com",
+     "list": null
+    },
+    {
+     "i": 1,
+     "letter": "B",
+     "header": "currency",
+     "raw": "currency",
+     "sample": "EUR",
+     "list": null
+    },
+    {
+     "i": 2,
+     "letter": "C",
+     "header": "buy_now",
+     "raw": "buy_now",
+     "sample": "400",
+     "list": null
+    },
+    {
+     "i": 3,
+     "letter": "D",
+     "header": "min_offer",
+     "raw": "min_offer",
+     "sample": "99",
+     "list": null
+    },
+    {
+     "i": 4,
+     "letter": "E",
+     "header": "rent_enabled",
+     "raw": "rent_enabled",
+     "sample": "yes",
+     "list": null
+    },
+    {
+     "i": 5,
+     "letter": "F",
+     "header": "rent",
+     "raw": "rent",
+     "sample": "100",
+     "list": null
+    },
+    {
+     "i": 6,
+     "letter": "G",
+     "header": "lease_before_own_enabled",
+     "raw": "lease_before_own_enabled",
+     "sample": "yes",
+     "list": null
+    },
+    {
+     "i": 7,
+     "letter": "H",
+     "header": "lease_before_own_min_months",
+     "raw": "lease_before_own_min_months",
+     "sample": "2",
+     "list": null
+    },
+    {
+     "i": 8,
+     "letter": "I",
+     "header": "lease_before_own_max_months",
+     "raw": "lease_before_own_max_months",
+     "sample": "4",
+     "list": null
+    },
+    {
+     "i": 9,
+     "letter": "J",
+     "header": "custom_display_name",
+     "raw": "custom_display_name",
+     "sample": "Example.com",
+     "list": null
+    },
+    {
+     "i": 10,
+     "letter": "K",
+     "header": "action",
+     "raw": "action",
+     "sample": "upsert",
+     "list": null
+    }
+   ],
+   "exampleRows": 3,
+   "subRows": [],
+   "preamble": [],
+   "csv": {
+    "delimiter": ",",
+    "bom": false,
+    "eol": "\n",
+    "quoteHeader": false,
+    "endsWithNewline": false
+   },
+   "notes": []
+  },
+  "b64": "ZG9tYWluLGN1cnJlbmN5LGJ1eV9ub3csbWluX29mZmVyLHJlbnRfZW5hYmxlZCxyZW50LGxlYXNlX2JlZm9yZV9vd25fZW5hYmxlZCxsZWFzZV9iZWZvcmVfb3duX21pbl9tb250aHMsbGVhc2VfYmVmb3JlX293bl9tYXhfbW9udGhzLGN1c3RvbV9kaXNwbGF5X25hbWUsYWN0aW9uCmV4YW1wbGUuY29tLEVVUiw0MDAsOTkseWVzLDEwMCx5ZXMsMiw0LEV4YW1wbGUuY29tLHVwc2VydApleGFtcGxlMi5jb20sR0JQLCw5OSxubywsbm8sLCwsdXBzZXJ0CmV4YW1wbGUzLmNvbSwsLCwsLCwsLCxkZWxldGU="
  }
 };
