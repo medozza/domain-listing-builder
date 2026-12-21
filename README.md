@@ -90,6 +90,8 @@ To add a preset: put the template in `templates/`, add it to `tools/make-presets
 
 ## Continuing in Google AI Studio
 
+Open work orders for AI Studio are in `docs/work-orders/` (start with the lowest number that isn't done).
+
 1. In AI Studio's **Build** mode, open the **+** menu in the prompt box and choose **Import from GitHub**. Pick this repository.
 2. If AI Studio asks how to run it: `npm install` then `npm run dev` (Vite, port 3000).
 3. Suggested first prompt:
