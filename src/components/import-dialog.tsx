@@ -127,7 +127,7 @@ function Body({ onClose }: { onClose: () => void }) {
         <div className="rounded-lg bg-muted p-3 text-sm">
           <p><b>{res.added}</b> new, <b>{res.updated}</b> updated, {res.unchanged} unchanged. Domains that aren't in this list stay as they are.</p>
           {res.invalid.length ? <p className="mt-1 text-red-700 dark:text-red-300">{res.invalid.length} skipped, not a domain name: {res.invalid.slice(0, 8).map((x: any) => x.text || `row ${x.row} (empty)`).join(", ")}{res.invalid.length > 8 ? "…" : ""}</p> : null}
-          {res.repeated.length ? <p className="mt-1">{res.repeated.length} appear more than once; the last line wins.</p> : null}
+          {res.repeated.length ? <p className="mt-1">{new Set(res.repeated).size === 1 ? "1 domain appears" : `${new Set(res.repeated).size} domains appear`} more than once; the last line wins.</p> : null}
         </div>
       )}
       <DialogFooter>

@@ -135,7 +135,10 @@ function checkRow(profile, e, cells) {
     if (r.maxLen && String(v).length > Number(r.maxLen)) issues.push({ level: "warn", msg: `${head} is longer than ${r.maxLen} characters` });
   });
   const usesPrice = profile.cols.some((r) => r.src === "field" && r.field === "price");
-  if (usesPrice && e.price == null) issues.push({ level: "warn", msg: "No buy now price set: kept in the file with the price blank" });
+  // an offers-only domain is fine without a price, unless this file has nowhere to put its minimum offer
+  const usesMin = profile.cols.some((r) => r.src === "field" && r.field === "min");
+  if (usesPrice && e.price == null && (e.saleBin || !usesMin))
+    issues.push({ level: "warn", msg: e.saleBin ? "Buy now listing without a price: the price stays blank" : `No buy now price, and ${profile.name}'s file has no column for a minimum offer: the price stays blank` });
   if (e.price != null && e.min != null && e.min > e.price) issues.push({ level: "warn", msg: "Minimum offer is higher than the buy now price" });
   const usesMoney = profile.cols.some((r) => r.src === "field" && ["price", "min", "floor"].includes(r.field));
   if (profile.currency && usesMoney && e.currency !== profile.currency.toUpperCase())

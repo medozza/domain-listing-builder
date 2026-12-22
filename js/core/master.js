@@ -59,7 +59,7 @@ function convert(field, v) {
 export function mergeImport(grid, plan, existing, opts = {}) {
   const domCol = plan.cols.find((c) => c.target === "domain");
   if (!domCol) throw new Error("Choose which column holds the domain names.");
-  const out = new Map();
+  const out = new Map(), seen = new Set();
   const res = { added: 0, updated: 0, unchanged: 0, invalid: [], repeated: [] };
   const skip = plan.skip || 0;
   const rows = grid.slice(plan.headerRow + skip);
@@ -69,9 +69,8 @@ export function mergeImport(grid, plan, existing, opts = {}) {
     if (/^#/.test(text)) return;
     const key = domainKey(text);
     if (!key) { res.invalid.push({ row: plan.headerRow + skip + n + 1, text }); return; }
-    if (out.has(key)) res.repeated.push(key);
+    if (seen.has(key)) res.repeated.push(key);
     const base = out.get(key) || structuredClone(existing.get(key) || { key, domain: domainDisplay(text), x: {}, mk: {} });
-    const before = JSON.stringify(base);
     base.domain = domainDisplay(text) || base.domain;
     for (const c of plan.cols) {
       if (!c.target || c.target === "domain") continue;
@@ -91,12 +90,12 @@ export function mergeImport(grid, plan, existing, opts = {}) {
         base[c.target] = convert(c.target, raw);
       }
     }
-    const isNew = !existing.has(key) && !out.has(key);
-    if (isNew) res.added++;
-    else if (JSON.stringify(base) !== before) res.updated++;
-    else { res.unchanged++; }
-    if (isNew || JSON.stringify(base) !== JSON.stringify(existing.get(key))) out.set(key, base);
+    seen.add(key);
+    if (JSON.stringify(base) !== JSON.stringify(existing.get(key))) out.set(key, base); else out.delete(key);
   });
+  // counted per domain, so a line that repeats a domain isn't an update of its own
+  for (const key of out.keys()) if (existing.has(key)) res.updated++; else res.added++;
+  res.unchanged = seen.size - out.size;
   res.records = [...out.values()];
   return res;
 }

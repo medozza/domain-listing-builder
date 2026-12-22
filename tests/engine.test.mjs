@@ -126,7 +126,7 @@ test("Afternic CSV", async () => {
   const z = built.rows.find((r) => r.key === "zinaty.com");
   assert.ok(z.issues.some((i) => /Min Offer is below 20/.test(i.msg)));
   const j = built.rows.find((r) => r.key === "jouleos.com");
-  assert.ok(j.issues.some((i) => /No buy now price/.test(i.msg)));
+  assert.ok(!j.issues.some((i) => /buy now/i.test(i.msg))); // offers only, and the file carries its minimum offer
   await writeFile(new URL(f.name, OUT), f.data);
 });
 
@@ -298,7 +298,7 @@ test("Unstoppable Domains bulk listing CSV", async () => {
     "zinaty.com,yes,2500,24,,,Zinaty.com,10,yes",
     "sandonyx.com,no,,,,,,,",
   ].join("\n"));
-  assert.equal(b.counts.warnings, 1); // JouleOS has no buy now price
+  assert.equal(b.counts.warnings, 0); // JouleOS takes offers only, which this file can say
   const t = await analyzeTemplate("ud.csv", await tpl("unstoppable-bulk-listing.csv"));
   assert.deepEqual(newProfile("UD", t).cols.map((c) => c.field), ["domain", "status", "price", "lto_months", "", "", "", "min", ""]);
 });
@@ -542,4 +542,28 @@ test("format choice: every marketplace can be saved as CSV, Excel or text", asyn
   const gn = presetProfile("gname").profile;
   const gc = await renderFile(buildExport(gn, DOMAINS, { settings: SETTINGS }), null, when, "csv");
   assert.ok(gc.data.includes("AgentIntranet.com,7500"));
+});
+
+test("no buy now price warns only when the file can't carry the minimum offer, or it was set to Buy now", () => {
+  const { profile } = presetProfile("dnx");
+  const offer = { key: "a.com", domain: "a.com", status: "For sale", min: 200, x: {}, mk: {} };
+  const msgs = (p, d) => buildExport(p, [d], { settings: SETTINGS }).rows[0].issues.map((i) => i.msg).join("; ");
+  assert.doesNotMatch(msgs(profile, offer), /price/i);
+  assert.match(msgs(profile, { ...offer, sale_type: "Buy now" }), /Buy now listing without a price/);
+  const noMin = { ...profile, cols: profile.cols.filter((c) => c.field !== "min") };
+  assert.match(msgs(noMin, offer), /no column for a minimum offer/);
+});
+
+test("import counts domains, not lines", () => {
+  const imp = (text, had = []) => { const g = gridFromPaste(text); return mergeImport(g, planImport(g), new Map(had.map((r) => [r.key, r]))); };
+  const head = "Domain\tBuy Now Price\n";
+  const r = imp(head + "a.com\t100\nb.com\t200\na.com\t300");
+  assert.deepEqual([r.added, r.updated, r.unchanged, r.records.length], [2, 0, 0, 2]);
+  assert.deepEqual(r.repeated, ["a.com"]);
+  assert.equal(r.records.find((x) => x.key === "a.com").price, 300);
+  const again = imp(head + "a.com\t300\nb.com\t250\nb.com\t260\nc.com\t1", r.records);
+  assert.deepEqual([again.added, again.updated, again.unchanged], [1, 1, 1]);
+  // changed on one line and put back on the next: nothing to save
+  const back = imp(head + "a.com\t1\na.com\t300", r.records);
+  assert.deepEqual([back.added, back.updated, back.unchanged, back.records.length], [0, 0, 1, 0]);
 });
