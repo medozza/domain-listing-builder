@@ -58,9 +58,9 @@ export function MarketBadge({ name, className }: { name: string; className?: str
 }
 
 /* ---------- questions ---------- */
-type Ask = { title: string; detail?: string; ok: string; danger?: boolean; done: (v: boolean) => void };
+type Ask = { title: string; detail?: string; ok: string; danger?: boolean; cancel?: string; done: (v: boolean) => void };
 let show: ((a: Ask) => void) | null = null;
-export function ask(title: string, ok: string, opts: { detail?: string; danger?: boolean } = {}): Promise<boolean> {
+export function ask(title: string, ok: string, opts: { detail?: string; danger?: boolean; cancel?: string } = {}): Promise<boolean> {
   return new Promise((done) => (show ? show({ title, ok, ...opts, done }) : done(false)));
 }
 export function AskHost() {
@@ -76,7 +76,7 @@ export function AskHost() {
           <AlertDialogDescription>{q?.detail}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogCancel>{q?.cancel ?? "Cancel"}</AlertDialogCancel>
           <AlertDialogAction variant={q?.danger ? "destructive" : "default"} onClick={() => answer(true)}>{q?.ok}</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
@@ -105,7 +105,7 @@ export function Chips<T extends string>({ items, value, onChange, label }: { ite
           type="button"
           aria-pressed={value === i.id}
           onClick={() => onChange(i.id)}
-          className={cn("inline-flex h-8 items-center gap-2 rounded-full border bg-background px-3 text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring", value === i.id && "border-primary bg-primary/10 font-medium text-primary dark:text-blue-300")}
+          className={cn("inline-flex h-8 items-center gap-2 rounded-full border bg-background px-3 text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring", value === i.id && "border-primary bg-primary/10 font-medium text-blue-800 dark:text-blue-300")}
         >
           {i.label}
           <span className={cn("rounded-full bg-muted px-1.5 text-xs text-muted-foreground tabular-nums", i.n > 0 && i.tone)}>{i.n}</span>

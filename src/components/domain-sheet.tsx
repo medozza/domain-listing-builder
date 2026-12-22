@@ -1,7 +1,6 @@
 // Everything about one domain, in a panel on the right.
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, TriangleAlert } from "lucide-react";
 import * as React from "react";
-import { toast } from "sonner";
 
 import { domainDisplay, domainKey, num, str } from "../../js/core/util.js";
 import { ask, MarketBadge } from "@/components/bits";
@@ -31,14 +30,15 @@ const text = (v: unknown) => (v == null ? "" : String(v));
 export function DomainSheet({ domainKeyOpen, onClose, onRenamed }: { domainKeyOpen: string | null; onClose: () => void; onRenamed: (from: string, to: string) => void }) {
   const ws = useWorkspace();
   const d = domainKeyOpen ? ws.domains.get(domainKeyOpen) : undefined;
+  const leave = React.useRef<() => void>(onClose);
   return (
-    <Sheet open={!!d} onOpenChange={(o) => { if (!o) onClose(); }}>
-      <SheetContent className="w-full! gap-0 sm:max-w-xl!">{d ? <Editor key={d.key} d={d} onClose={onClose} onRenamed={onRenamed} /> : null}</SheetContent>
+    <Sheet open={!!d} onOpenChange={(o) => { if (!o) leave.current(); }}>
+      <SheetContent className="w-full! gap-0 sm:max-w-xl!">{d ? <Editor key={d.key} d={d} leave={leave} onClose={onClose} onRenamed={onRenamed} /> : null}</SheetContent>
     </Sheet>
   );
 }
 
-function Editor({ d, onClose, onRenamed }: { d: Domain; onClose: () => void; onRenamed: (from: string, to: string) => void }) {
+function Editor({ d, leave, onClose, onRenamed }: { d: Domain; leave: React.RefObject<() => void>; onClose: () => void; onRenamed: (from: string, to: string) => void }) {
   const ws = useWorkspace();
   const [f, setF] = React.useState<Form>(() => ({
     domain: d.domain || d.key, status: d.status || "For sale", price: text(d.price), min: text(d.min), floor: text(d.floor), currency: text(d.currency),
@@ -50,16 +50,45 @@ function Editor({ d, onClose, onRenamed }: { d: Domain; onClose: () => void; onR
   });
   const [known] = React.useState(x.length);
   const [mk, setMk] = React.useState<Record<string, Form>>(() => Object.fromEntries(ws.profiles.map((p) => { const m = d.mk?.[p.id] || {}; return [p.id, { inc: text(m.inc), price: text(m.price), min: text(m.min), url: text(m.url) }]; })));
-  const set = (k: string) => (v: string) => setF((o) => ({ ...o, [k]: v }));
-  const field = (k: string, props: React.ComponentProps<typeof Input> = {}) => <Input value={f[k]} onChange={(e) => set(k)(e.target.value)} {...props} />;
-  const setM = (id: string, k: string, v: string) => setMk((o) => ({ ...o, [id]: { ...o[id], [k]: v } }));
+  const now = JSON.stringify([f, x, mk]);
+  const [before] = React.useState(now);
+  const dirty = now !== before;
+  // closing the panel (Escape, the X, a click outside, Cancel) asks first when something was changed
+  const close = async () => {
+    if (dirty && !(await ask("Close without saving?", "Discard changes", { danger: true, cancel: "Keep editing", detail: `Your changes to ${d.domain || d.key} will be lost.` }))) return;
+    onClose();
+  };
+  React.useEffect(() => { leave.current = () => void close(); });
+  React.useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    addEventListener("beforeunload", warn);
+    return () => removeEventListener("beforeunload", warn);
+  }, [dirty]);
+  const [tab, setTab] = React.useState("details");
+  const [err, setErr] = React.useState<{ id: string; msg: string } | null>(null);
+  const fail = (id: string, msg: string) => {
+    setErr({ id, msg });
+    setTab(id.startsWith("mk:") ? "markets" : "details");
+    setTimeout(() => document.getElementById("sheet-" + id)?.focus(), 50);
+  };
+  const clear = (id: string) => setErr((e) => (e?.id === id ? null : e));
+  const mark = (id: string) => ({ id: "sheet-" + id, "aria-invalid": err?.id === id || undefined, "aria-describedby": err?.id === id ? "sheet-error" : undefined });
+  const problem = (id: string) => (err?.id === id ? <span id="sheet-error" role="alert" className="flex items-start gap-1.5 text-sm text-destructive"><TriangleAlert className="mt-0.5 size-4 shrink-0" />{err.msg}</span> : null);
+  const set = (k: string) => (v: string) => { clear(k); setF((o) => ({ ...o, [k]: v })); };
+  const field = (k: string, props: React.ComponentProps<typeof Input> = {}) => <><Input value={f[k]} onChange={(e) => set(k)(e.target.value)} {...mark(k)} {...props} />{problem(k)}</>;
+  const setM = (id: string, k: string, v: string) => { clear(`mk:${id}:${k}`); setMk((o) => ({ ...o, [id]: { ...o[id], [k]: v } })); };
 
   const save = async () => {
     const key = domainKey(f.domain);
-    if (!key) return toast.error(`“${f.domain}” isn't a domain name.`);
-    if (key !== d.key && ws.domains.has(key)) return toast.error(`${f.domain} is already in your list.`);
+    if (!key) return fail("domain", f.domain.trim() ? `“${f.domain}” isn't a domain name. Use a form like example.com.` : "Type a domain name.");
+    if (key !== d.key && ws.domains.has(key)) return fail("domain", `${f.domain} is already in your list.`);
     const bad = ["price", "min", "floor", "lto_months"].find((k) => f[k].trim() && num(f[k]) == null);
-    if (bad) return toast.error(`“${f[bad]}” isn't a number.`);
+    if (bad) return fail(bad, `“${f[bad]}” isn't a number. Use digits, like 2500.`);
+    for (const p of ws.profiles) for (const k of ["price", "min"]) {
+      const v = mk[p.id]?.[k] ?? "";
+      if (v.trim() && num(v) == null) return fail(`mk:${p.id}:${k}`, `“${v}” isn't a number. Use digits, like 2500.`);
+    }
     const after: Domain = {
       ...structuredClone(d), key, domain: domainDisplay(f.domain), status: f.status, price: num(f.price), min: num(f.min), floor: num(f.floor),
       currency: f.currency.trim().toUpperCase(), sale_type: f.sale_type, lto: f.lto, lto_months: num(f.lto_months), category: f.category.trim(),
@@ -87,7 +116,7 @@ function Editor({ d, onClose, onRenamed }: { d: Domain; onClose: () => void; onR
         <SheetTitle className="text-lg">{d.domain || d.key}</SheetTitle>
         <SheetDescription>{ws.profiles.filter((p) => ws.goesTo(d, p)).length} of {ws.profiles.length} marketplaces get this domain</SheetDescription>
       </SheetHeader>
-      <Tabs defaultValue="details" className="min-h-0 flex-1 gap-0">
+      <Tabs value={tab} onValueChange={(v) => setTab(String(v))} className="min-h-0 flex-1 gap-0">
         <TabsList className="mx-4 mt-3"><TabsTrigger value="details">Prices and details</TabsTrigger><TabsTrigger value="markets">Per marketplace</TabsTrigger></TabsList>
         <TabsContent value="details" className="min-h-0 overflow-y-auto p-4">
           <div className="grid grid-cols-2 gap-4">
@@ -124,8 +153,9 @@ function Editor({ d, onClose, onRenamed }: { d: Domain; onClose: () => void; onR
               <div key={p.id} className="grid grid-cols-2 gap-2 py-3 sm:grid-cols-[1fr_7rem_6rem_6rem]">
                 <div className="flex min-w-0 items-center gap-2 text-sm font-medium"><MarketBadge name={p.name} className="size-7 text-[10px]" /><span className="truncate">{p.name}</span></div>
                 <Pick aria-label={`${p.name}: include`} value={mk[p.id]?.inc ?? ""} onChange={(v) => setM(p.id, "inc", v)} options={[["", "As usual"], ["Yes", "Always"], ["No", "Never"]]} />
-                <Input aria-label={`${p.name}: buy now price`} inputMode="decimal" placeholder="Buy now" value={mk[p.id]?.price ?? ""} onChange={(e) => setM(p.id, "price", e.target.value)} />
-                <Input aria-label={`${p.name}: min offer`} inputMode="decimal" placeholder="Min offer" value={mk[p.id]?.min ?? ""} onChange={(e) => setM(p.id, "min", e.target.value)} />
+                <Input aria-label={`${p.name}: buy now price`} inputMode="decimal" placeholder="Buy now" value={mk[p.id]?.price ?? ""} onChange={(e) => setM(p.id, "price", e.target.value)} {...mark(`mk:${p.id}:price`)} />
+                <Input aria-label={`${p.name}: min offer`} inputMode="decimal" placeholder="Min offer" value={mk[p.id]?.min ?? ""} onChange={(e) => setM(p.id, "min", e.target.value)} {...mark(`mk:${p.id}:min`)} />
+                {err?.id.startsWith(`mk:${p.id}:`) ? <div className="col-span-full">{problem(err.id)}</div> : null}
                 <Input aria-label={`${p.name}: listing link`} className="col-span-full" placeholder="Listing link (optional)" value={mk[p.id]?.url ?? ""} onChange={(e) => setM(p.id, "url", e.target.value)} />
               </div>
             ))}
@@ -134,7 +164,7 @@ function Editor({ d, onClose, onRenamed }: { d: Domain; onClose: () => void; onR
       </Tabs>
       <SheetFooter className="flex-row border-t">
         <Button size="lg" onClick={save}>Save</Button>
-        <Button size="lg" variant="outline" onClick={onClose}>Cancel</Button>
+        <Button size="lg" variant="outline" onClick={() => void close()}>Cancel</Button>
         <Button size="lg" variant="ghost" className="ms-auto text-destructive" onClick={remove}><Trash2 />Delete</Button>
       </SheetFooter>
     </>

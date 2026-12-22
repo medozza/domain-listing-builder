@@ -57,7 +57,7 @@ export function MarketEditor({ start, onClose }: { start: Editing; onClose: () =
       const n = await analyze(t.file, b, opts);
       setPreview(n.preview); delete n.preview;
       patch({ cols: remap(p.cols, n, ws.customNames()), template: n });
-    } catch (e) { toast.error(message(e)); }
+    } catch (e) { toast.error(message(e), { duration: Infinity }); }
   };
   const replace = async (f: File) => {
     try {
@@ -68,11 +68,11 @@ export function MarketEditor({ start, onClose }: { start: Editing; onClose: () =
       setNote(d.same ? "Same columns as before." : [d.added.length && `New: ${names(d.added)}.`, d.removed.length && `Gone: ${names(d.removed)}.`, d.moved.length && `Moved: ${names(d.moved)}.`].filter(Boolean).join(" ") + " Columns with the same name kept their setup.");
       setPreview(n.preview); delete n.preview; setBytes(b);
       patch({ cols: remap(p.cols, n, ws.customNames()), template: n, ...(n.kind !== "xlsx" && p.out === "xlsx" ? { out: "csv" } : {}) });
-    } catch (e) { toast.error("Couldn't read that template: " + message(e)); }
+    } catch (e) { toast.error("Couldn't read that template: " + message(e), { duration: Infinity }); }
   };
   const save = async () => {
-    if (!p.name.trim()) return toast.error("Give the marketplace a name.");
-    if (!p.cols.some((r) => r.src === "field" && r.field === "domain")) return toast.error("One column has to be filled from Domain.");
+    if (!p.name.trim()) return toast.error("Give the marketplace a name.", { duration: Infinity });
+    if (!p.cols.some((r) => r.src === "field" && r.field === "domain")) return toast.error("One column has to be filled from Domain.", { duration: Infinity });
     if (await ws.saveProfile({ ...p, name: p.name.trim() }, bytes)) { setLeaveGuard(null); toast.success(`${p.name} saved`); onClose(); }
   };
   const doms = ws.list();

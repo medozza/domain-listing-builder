@@ -176,7 +176,7 @@ function LeftOut({ p, b }: { p: Profile; b: any }) {
   const n = groups.reduce((t, [, l]) => t + l.length, 0);
   if (!n && !s.unchanged) return <span className="text-muted-foreground">None</span>;
   return (
-    <HoverInfo trigger={<button type="button" className="rounded-sm underline decoration-dotted underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">{n || s.unchanged}</button>}>
+    <HoverInfo trigger={<button type="button" className="-mx-2 inline-flex h-7 min-w-7 items-center justify-center rounded-sm px-2 underline decoration-dotted underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">{n || s.unchanged}</button>}>
       {groups.map(([why, l]) => <p key={why}><b className="font-medium">{why}:</b> {l.slice(0, 12).map((k) => ws.domains.get(k)?.domain || k).join(", ")}{l.length > 12 ? ` and ${l.length - 12} more` : ""}</p>)}
       {s.unchanged ? <p>{s.unchanged} unchanged since the last file.</p> : null}
     </HoverInfo>

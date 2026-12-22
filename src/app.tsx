@@ -42,12 +42,13 @@ export function App() {
   const Page = PAGES.find((p) => p.id === page)!.view;
   return (
     <TooltipProvider delay={200}>
+      <button type="button" onClick={() => document.getElementById("content")?.focus()} className="sr-only rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50">Skip to content</button>
       <SidebarProvider className="h-svh">
         <Nav page={page} />
         <SidebarInset className="min-w-0 overflow-hidden bg-canvas">
           <div className="flex h-12 shrink-0 items-center gap-2 border-b bg-background px-3 md:hidden"><SidebarTrigger /><span className="font-semibold">Listing builder</span></div>
           {ws.stale ? <p role="alert" className="flex items-center gap-2 bg-red-100 px-4 py-2 text-sm text-red-800 dark:bg-red-500/20 dark:text-red-200"><TriangleAlert className="size-4" />Your saved data didn't load. Changes are paused: reload the page.</p> : null}
-          <div className="min-h-0 flex-1 overflow-auto">{ws.loading ? <Loading /> : <Page />}</div>
+          <div id="content" tabIndex={-1} className="min-h-0 flex-1 overflow-auto outline-none">{ws.loading ? <Loading /> : <Page />}</div>
         </SidebarInset>
       </SidebarProvider>
       <AskHost />

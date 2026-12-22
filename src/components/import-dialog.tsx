@@ -70,7 +70,7 @@ function Body({ onClose }: { onClose: () => void }) {
         const delim = [";", "\t", "|"].find((d) => first.split(d).length > first.split(",").length) || ",";
         start({ name: file.name, grid: parseCSV(t, delim) });
       }
-    } catch (e) { toast.error("Couldn't read that file: " + message(e)); }
+    } catch (e) { toast.error("Couldn't read that file: " + message(e), { duration: Infinity }); }
   };
 
   if (!src)
