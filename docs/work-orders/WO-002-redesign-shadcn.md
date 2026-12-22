@@ -64,6 +64,26 @@ shadcn components to add as needed:
 - **Feedback:** `sonner` (toasts), `skeleton`, `progress`
 - **Data:** `table`, `data-table` (TanStack)
 
+## Visual target for grids (owner's reference)
+
+![Grid reference](assets/WO-002-grid-reference.png)
+
+The owner picked this grid (a Syncfusion demo, used **only as a picture of the look**: don't install Syncfusion). Build the same feel with shadcn + the Dice UI grid, for the Domains grid (Stage 2), the Export table (Stage 3) and the History table.
+
+| In the reference | Do this in our grids |
+|---|---|
+| White grid on a light-grey page, 1 px light borders, thin vertical column dividers, no zebra stripes | Same. Header row on `muted` grey, rows white (dark mode: card colour), hover tint on rows |
+| Rows about 50 px tall, 14 px text, generous padding | Row height 48–52 px; text 14 px; numbers right-aligned with thousands separators (7,500) |
+| Toolbar above the grid: Search box and a "Columns" dropdown on the right | Same, plus our filter chips on the left and Import / Download list as buttons |
+| A filter funnel icon in **every** column header, with a calendar icon in the date header | Each header has a small funnel icon button that opens that column's filter (text contains / number range / pick values), and sorts on header click with an arrow. The funnel turns blue when a filter is on. Date columns (Added on, Last uploaded) get a calendar icon |
+| First columns frozen, a blue line marks where the frozen part ends | Pin Select + Domain on the left. A 2 px primary-blue divider after Domain while the grid is scrolled sideways |
+| Status shown as **icon + text** (Shipped, In Transit, Canceled…) | Status column: icon + text. For sale = `tag` (emerald), Paused = `pause-circle` (slate), Sold = `badge-check` (violet), Dropped = `x-circle` (slate) |
+| **Outlined pill** badges (Low / Medium / High / Critical in their own colours) | Sale type as outlined pills: Buy now (blue), Make offer (amber), Buy now or offer (emerald), Auto (grey, with "auto" in small text) |
+| **Soft filled pill** with an icon (✓ Paid, ⟲ Refunded, ⌛ Pending) | Check column: ✓ Ready (emerald), ⚠ the first issue, short (amber), ✕ error (red); tooltip lists every issue |
+| Two-line cell: name in normal text, email underneath in small blue link text | Domain cell: domain name (medium weight) and, underneath in small muted text, the registrar or category. Marketplace name in Export: name plus the output type underneath |
+| Round avatar with coloured initials | Export and Marketplaces: a round badge with the marketplace's initials (AF, SE, DY…) in a colour picked from the name, until real logos are added |
+| Horizontal and vertical scrollbars inside the grid box; the page itself doesn't scroll sideways | Same; the header row stays visible while scrolling down |
+
 ## App shell (Stage 1)
 
 - **Left sidebar (shadcn Sidebar block):**
@@ -210,7 +230,7 @@ Use the **Dice UI Data Grid**: `npx shadcn@latest add "@diceui/data-grid"`, plus
 
 ## Stage 0: before anything else
 
-AI Studio's WO-001 work is live at domain-uploader.ai.studio but **is not on GitHub** (the last commit there is `5268d74`, from Claude).
+AI Studio's WO-001 work is live at domain-uploader.ai.studio but **is not on GitHub** (as of 22 Dec 2026 every commit there is from Claude).
 
 1. **Push the current AI Studio code to `main` first**, with a message starting `WO-001:`.
 2. **Then merge in what's new on `main`:** presets DNX, Above.com, NameClub and BrandStore; the "doesn't contain" filter; the quote-every-cell CSV option; Above export import; the Dynadot fix.
