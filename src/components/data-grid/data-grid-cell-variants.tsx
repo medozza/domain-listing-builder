@@ -400,7 +400,9 @@ export function NumberCell<TData extends RowData>(
           className="tabular-nums"
         >
           {displayNumber === null
-            ? ""
+            ? (cell.column.columnDef.meta as { emptyLabel?: string } | undefined)?.emptyLabel
+              ? <span className="text-muted-foreground">{(cell.column.columnDef.meta as { emptyLabel?: string }).emptyLabel}</span>
+              : ""
             : formatNumberForDisplay(displayNumber, format, locale)}
         </span>
       )}

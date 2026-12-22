@@ -81,7 +81,7 @@ function Body({ onClose }: { onClose: () => void }) {
           <span className="font-medium">One domain per line, with its buy now price if you like</span>
           <Textarea autoFocus className="min-h-32 font-mono" placeholder={"example.com, 2500\nanother.io, 900"} value={paste} onChange={(e) => setPaste(e.target.value)} />
         </label>
-        <Button size="lg" className="self-start" disabled={!paste.trim()} onClick={() => start({ name: "pasted text", grid: gridFromPaste(paste) })}>Continue</Button>
+        <Button size="lg" className="self-start" disabled={!paste.trim()} onClick={() => start({ name: "pasted text", grid: gridFromPaste(paste) })}>Check the columns</Button>
         <FileDrop onFile={readFile} title="Drop a CSV or Excel file, or click to choose" note="Your own sheet, or an export from Deqo, Above.com or a registrar" />
       </>
     );

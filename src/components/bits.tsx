@@ -98,14 +98,14 @@ export function PageHead({ title, help, children }: { title: string; help?: Reac
 /** Filter buttons with counts. */
 export function Chips<T extends string>({ items, value, onChange, label }: { items: { id: T; label: string; n: number; tone?: string }[]; value: T; onChange: (v: T) => void; label: string }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5">
+    <div role="group" aria-label={label} className="flex flex-wrap gap-1.5 max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-4 max-sm:py-1">
       {items.map((i) => (
         <button
           key={i.id}
           type="button"
           aria-pressed={value === i.id}
           onClick={() => onChange(i.id)}
-          className={cn("inline-flex h-8 items-center gap-2 rounded-full border bg-background px-3 text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring", value === i.id && "border-primary bg-primary/10 font-medium text-blue-800 dark:text-blue-300")}
+          className={cn("inline-flex h-8 shrink-0 items-center gap-2 rounded-full border bg-background px-3 text-sm outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring", value === i.id && "border-primary bg-primary/10 font-medium text-blue-800 dark:text-blue-300")}
         >
           {i.label}
           <span className={cn("rounded-full bg-muted px-1.5 text-xs text-muted-foreground tabular-nums", i.n > 0 && i.tone)}>{i.n}</span>
