@@ -24,6 +24,7 @@ const FILES = {
   dnx: "dnx-import.csv",
   above: "above-domain-upload-template.csv",
   nameclub: "nameclub-import-other-domain.xlsx",
+  brandstore: "brandstore-import.csv",
   namegulf: "namegulf-paste.txt",
   gname: "gname-paste.txt",
   fourcn: "4cn-paste.txt",

@@ -312,6 +312,18 @@ export const PRESETS = [
     notes: "NameClub (Dynadot's marketplace): Manage Domains > Other Registrars > Add Domains > Upload your list of domain names (CSV or XLSX), using this workbook. This file is for names held at other registrars: names in your Dynadot account already show under NameClub's Dynadot tab, so domains whose Registrar contains \"dynadot\" are left out (import Deqo's My Names export or your registrar list to fill Registrar; with no Registrar a name goes in). Names added here must pass NameClub's ownership check (Verify Status) before they sell. Enable Offers is Yes unless the sale type is Buy now; Minimum Offer only when offers are on. For-Sale Lander is No because your names use other landers: switch it to Yes under Columns if you point a name at NameClub. The manual box there takes names only, separated by commas or spaces. Remove sold names in NameClub's Manage Domains.",
   },
   {
+    id: "brandstore", name: "BrandStore",
+    blurb: "CSV without a header, separated by ;  domain;minOffer;buyItNowPrice (USD).",
+    out: "csv", csv: { delimiter: ";", bom: false, eol: "\n" }, currency: "USD",
+    cols: [
+      field("domain", { req: true }),
+      money("min", { when: "offer", min: 100, max: 1000000 }),
+      money("price", { when: "bin", min: 100, max: 10000000 }),
+    ],
+    removal: { enabled: false, cols: {} },
+    notes: "BrandStore: Dashboard > Selling > Add Domain > Import domains to BrandStore. Drop this .csv (up to 10 MB). Format from BrandStore's dialog (22 Dec 2026): no header, fields separated by ; as domain;minOffer;buyItNowPrice, prices in USD. Min offer is 100 to 1,000,000 and buy it now 100 to 10,000,000: lower or higher prices get a warning here, fix them before uploading. Min offer only for names that take offers, buy it now only for buy-now names. The box under the file takes names only, separated by spaces or commas. Turn sold names off with the For sale switch in BrandStore's portfolio.",
+  },
+  {
     id: "namegulf", name: "NameGulf",
     blurb: "Paste box: one domain per line, 10 at a time.",
     out: "paste", batch: 10, csv: {}, labels: ["Domain"],

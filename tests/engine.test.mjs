@@ -245,6 +245,20 @@ test("Above.com: quoted template, Bin Active from sale type", async () => {
   assert.deepEqual([r.added, r.records[0].min, r.records[0].floor, r.records[0].price], [1, 100, 101, 2222]);
 });
 
+test("BrandStore: no header, ; separated, domain;minOffer;buyItNowPrice", async () => {
+  const { profile } = presetProfile("brandstore");
+  const b = buildExport(profile, DOMAINS, { settings: SETTINGS });
+  const f = await renderFile(b, null, new Date(2026, 11, 21));
+  const lines = f.data.trimEnd().split("\n");
+  assert.equal(lines[0], "AgentIntranet.com;100;7500");
+  assert.equal(lines[1], "JouleOS.com;500;");
+  assert.equal(lines[2], "Zinaty.com;10;2500");
+  assert.ok(b.rows.find((r) => r.key === "zinaty.com").issues.some((i) => /below 100/.test(i.msg)), "min offer under 100 is flagged");
+  const t = await analyzeTemplate("brandstore.csv", await tpl("brandstore-import.csv"));
+  assert.equal(t.headerRow, 0);
+  assert.equal(t.csv.delimiter, ";");
+});
+
 test("Daaz CSV", async () => {
   const { profile } = presetProfile("daaz");
   const f = await renderFile(buildExport(profile, DOMAINS, { settings: SETTINGS }), null, new Date(2026, 11, 21));
