@@ -134,6 +134,7 @@
 
 /* the domain grid: centred cells in two-line rows, a blue line after the frozen columns */
 [data-slot="data-grid-cell"] { padding-block: 0 !important; display: flex; align-items: center; }
+[data-slot="data-grid-cell"] > [data-slot="data-grid-cell-content"] { height: auto; }
 [data-slot="data-grid-cell"]:is([data-column-id="min"], [data-column-id="price"], [data-column-id="floor"], [data-column-id="lto_months"]) { justify-content: flex-end; font-variant-numeric: tabular-nums; }
 [data-slot="data-grid-cell"][data-column-id="domain"] { border-inline-end: 2px solid var(--primary); }
 [data-slot="data-grid-cell"][data-column-id="select"] { justify-content: center; }
