@@ -3,35 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>Domain listing builder</title>
-<meta name="claude:search" content="A tool for domain sellers that keeps one master list of domains and prices and turns it into each marketplace's own bulk upload file. You import your domain list, add marketplaces from their upload templates (Afternic, Sedo, Atom, Saw.com, Deqo, PerfectDomains, Daaz, DomainAgents, Spaceship, Unstoppable Domains, Dynadot, NamePros, DomainEasy, Aftermarket.com, Fruits, Nameshift, NameGulf, Gname, 4.cn or any CSV or Excel template), map columns once, then download ready files. Black and white layout with large numerals and a red accent. Also called a domain portfolio exporter or bulk listing file generator.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
-<link rel="stylesheet" href="app.css">
+<meta name="claude:search" content="A tool for domain sellers that keeps one master list of domains and prices and turns it into each marketplace's own bulk upload file: an editable domain grid, marketplace templates mapped once, and a checklist of ready files to download and upload.">
 </head>
 <body>
-<header class="top">
-  <claude-header>
-    <div class="bar">
-      <span class="brand">Listing builder</span>
-      <nav class="tabs" id="tabs" aria-label="Sections">
-        <button type="button" data-act="tab" data-tab="dashboard" aria-current="page">Dashboard</button>
-        <button type="button" data-act="tab" data-tab="domains">Domains</button>
-        <button type="button" data-act="tab" data-tab="marketplaces">Marketplaces</button>
-        <button type="button" data-act="tab" data-tab="export">Export</button>
-        <button type="button" data-act="tab" data-tab="history">History</button>
-        <button type="button" data-act="tab" data-tab="options">Settings</button>
-      </nav>
-      <span class="status-note" id="storeNote"></span>
-    </div>
-  </claude-header>
-</header>
-<main id="view"><p class="boot">Loading your domains and marketplaces…</p></main>
-<div id="modal" hidden></div>
-<div id="toast" role="status" aria-live="polite"></div>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script type="module" src="js/app.js"></script>
+<div id="root"></div>
+<script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

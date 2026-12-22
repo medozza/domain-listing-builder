@@ -1,19 +1,50 @@
 {
   "name": "domain-listing-builder",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Builds marketplace upload files (Afternic, Sedo, Atom, Deqo and any other template) from one master domain list.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "typecheck": "tsc --noEmit -p .",
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs",
     "presets": "node tools/make-presets.mjs"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "@xmldom/xmldom": "0.9.12",
-    "jszip": "3.10.1",
-    "vite": "^6.4.6"
+    "jszip": "^3.10.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "@base-ui/utils": "^0.5.0",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/modifiers": "^9.0.0",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@tanstack/react-table": "^9.3.5",
+    "@tanstack/react-virtual": "^3.15.4",
+    "class-variance-authority": "^0.7.1",
+    "cmdk": "^1.1.1",
+    "cn": "^0.5.2",
+    "date-fns": "^4.4.0",
+    "lucide-react": "^1.94.0",
+    "next-themes": "^0.4.6",
+    "react": "^19.3.1",
+    "react-day-picker": "^10.0.3",
+    "react-dom": "^19.3.1",
+    "shadcn": "^4.24.1",
+    "sonner": "^2.0.8",
+    "tw-animate-css": "^1.5.0"
   }
 }

@@ -1,3 +1,5 @@
+> **Replaced by the redesign of 22 Dec 2026 (WO-002). Nothing here is left to do.**
+
 # Work order WO-001: Dashboard opens as a working view, with adding built in
 
 - Issued: 21 Dec 2026, by SquadBound (owner)

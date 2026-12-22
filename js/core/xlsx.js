@@ -335,7 +335,7 @@ export async function fillXlsx(bytes, { sheet: sheetName, headerRow, rows }) {
 
 const x = (s) => cleanXml(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** A fresh, plain workbook: one or more sheets, bold frozen header row. */
+/** A fresh, plain workbook. Each sheet: { name, header?, rows, headerAt? }; headerAt is the row index to bold and freeze (-1 = none). */
 export async function writeSimpleXlsx(sheets) {
   const zip = new (Zip())();
   zip.file("[Content_Types].xml", `${DECL}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`);
@@ -344,18 +344,19 @@ export async function writeSimpleXlsx(sheets) {
   zip.file("xl/_rels/workbook.xml.rels", `${DECL}<Relationships xmlns="${PNS}">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`);
   zip.file("xl/styles.xml", `${DECL}<styleSheet xmlns="${NS}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`);
   sheets.forEach((s, i) => {
-    const all = [s.header, ...s.rows];
+    const all = s.header ? [s.header, ...s.rows] : s.rows;
+    const headerAt = s.headerAt ?? (s.header ? 0 : -1);
     const ncol = Math.max(1, ...all.map((r) => r.length));
     const widths = Array.from({ length: ncol }, (_, c) => Math.min(60, Math.max(10, ...all.slice(0, 200).map((r) => String(r[c] ?? "").length + 2))));
     const rowsXml = all.map((r, ri) => `<row r="${ri + 1}">${r.map((v, ci) => {
       if (v == null || v === "") return "";
       const ref = colLetter(ci) + (ri + 1);
-      const st = ri === 0 ? ' s="1"' : "";
+      const st = ri === headerAt ? ' s="1"' : "";
       return typeof v === "number" && Number.isFinite(v)
         ? `<c r="${ref}"${st}><v>${v}</v></c>`
         : `<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
     }).join("")}</row>`).join("");
-    zip.file(`xl/worksheets/sheet${i + 1}.xml`, `${DECL}<worksheet xmlns="${NS}" xmlns:r="${RNS}"><dimension ref="A1:${colLetter(ncol - 1)}${all.length}"/><sheetViews><sheetView workbookViewId="0"${i === 0 ? ' tabSelected="1"' : ""}><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${widths.map((w, c) => `<col min="${c + 1}" max="${c + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${rowsXml}</sheetData></worksheet>`);
+    zip.file(`xl/worksheets/sheet${i + 1}.xml`, `${DECL}<worksheet xmlns="${NS}" xmlns:r="${RNS}"><dimension ref="A1:${colLetter(ncol - 1)}${all.length}"/><sheetViews><sheetView workbookViewId="0"${i === 0 ? ' tabSelected="1"' : ""}>${headerAt >= 0 ? `<pane ySplit="${headerAt + 1}" topLeftCell="A${headerAt + 2}" activePane="bottomLeft" state="frozen"/>` : ""}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${widths.map((w, c) => `<col min="${c + 1}" max="${c + 1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${rowsXml}</sheetData></worksheet>`);
   });
   return zip.generateAsync({ type: "uint8array", compression: "DEFLATE" });
 }

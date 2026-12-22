@@ -6,9 +6,8 @@ Every marketplace wants a different file: Afternic a 12-column CSV saved from it
 
 ## What it does
 
-- **Dashboard** (opens first): the fields every marketplace shares, edited in place. Required ones first (domain, min offer, buy now price), then sale type, status and lease to own. Each row says what a marketplace would refuse (no min offer for Afternic, min offer under $20, buy now under $95 for Deqo) or should be checked; filters for rows that need a look, no min offer or no buy now price; fill all empty min offers at once; undo.
-- **Domains**: import your list from any CSV or Excel file (a Deqo export, a registrar export, your own sheet) or paste it. Columns are matched by name. Importing never deletes anything. You can edit domains one at a time or in bulk, with undo.
-- **Marketplaces**: nineteen ready-made presets, built from the marketplaces' own template files:
+- **Domains** (opens first): one spreadsheet-style grid. Edit in place, paste cells from Excel or Google Sheets (pasting past the last row adds domains), sort, filter from each column's funnel, show or hide columns, tick rows to edit many at once, Ctrl+Z to undo. The Check column says what a marketplace would refuse. The panel icon opens everything about one domain, with prices and rules per marketplace. **Import or paste** reads a CSV or Excel file or a pasted list, matches its columns, and never deletes anything.
+- **Marketplaces**: twenty-three ready-made presets, built from the marketplaces' own template files:
 
   | Preset | File it makes | Notes |
   |---|---|---|
@@ -39,8 +38,8 @@ Every marketplace wants a different file: Afternic a 12-column CSV saved from it
   Any other marketplace: drop its template (CSV, XLSX or XLTX) on the Marketplaces screen. The app finds the header row, the columns, the example rows and any dropdown values, guesses each column's source, and you adjust it once.
 - **Column rules**: a field from your list, a fixed value (`{domain}` works), or empty, plus a format (number without separators, Y/N, yes/no, lower case and others), value translation (for example "Buy now or offer" becomes `Bin/Offer`), "only for buy now, offer or lease-to-own domains", a default for empty cells, an optional field filter per marketplace, "contains" or "doesn't contain" (for example NameClub leaves out domains whose Registrar contains Dynadot), and warnings for missing values, limits and values the template's dropdowns don't allow.
 - **Text to paste**: for sites with a paste box instead of a file upload (NameGulf, Gname, 4.cn), the app writes one line per domain in the site's format, split into batches with a Copy button each, or as a .txt file.
-- **Export**: every listing, or only new and changed ones since the last file. A preview with checks, optional "take off sale" rows where the marketplace's file supports them, and a reminder of domains that need removing by hand. Download one file or all of them as a .zip.
-- **History**: every file made, with the domains in it.
+- **Export**: a checklist with one row per marketplace: every listing, or only new and changed ones since the last file, each saved as **CSV, Excel or text** (its own format by default, with a warning when you pick another; or all at once). Upload steps show when you hover the question mark. A preview with checks, optional "take off sale" rows where the marketplace's file supports them, and a reminder of domains that need removing by hand. Download one file or all of them as a .zip.
+- **History** (a tab on Export): every file made, with the domains in it.
 - **Settings**: default currency, a never-export list (personal domains), backup and restore as one JSON file.
 
 Files are written the way each marketplace's uploader expects: the exact header text (including Saw's leading spaces), the delimiter, Windows or Unix line endings, BOM on or off, and the marketplace's own workbook for Excel output (other sheets, dropdowns and styles kept).
@@ -51,10 +50,11 @@ Files are written the way each marketplace's uploader expects: the exact header 
 npm install
 npm run dev        # http://localhost:3000
 npm test           # engine tests (Node 20+)
+npm run typecheck  # TypeScript
 npm run build      # production files in dist/
 ```
 
-The page loads JSZip 3.10.1 and the Archivo font from public CDNs (cdnjs and Google Fonts). Everything else is in this repository: plain ES modules, no framework.
+Nothing is loaded from other sites at run time: fonts and libraries are bundled.
 
 ## Where data is kept
 
@@ -66,39 +66,35 @@ The page loads JSZip 3.10.1 and the Archivo font from public CDNs (cdnjs and Goo
 
 ## Project layout
 
+React 19, TypeScript, Tailwind 4 and [shadcn/ui](https://ui.shadcn.com) (Base UI), built with Vite. All open source (MIT and similar).
+
 ```
-index.html            page shell
-app.css               all styles
-js/app.js             state, saving, dialogs, events
-js/store.js           storage backends (artifact database, IndexedDB, memory)
-js/io.js              file download (anchor or the artifact's download capability) and zip
-js/ui/*.js            the five screens: domains, markets, export, history, options
-js/core/              the engine, no DOM rendering, tested in Node
-  util.js             domain names, numbers, hashing
-  csv.js              CSV reader and writer (delimiter, BOM, line endings, quoting)
-  xlsx.js             XLSX reader, template filler and a plain workbook writer (JSZip + DOMParser)
-  template.js         reads a template: header row, columns, examples, dropdowns, CSV dialect
-  fields.js           master fields, header synonyms, output formats
-  master.js           importing and exporting the master list
-  build.js            column rules, checks, change tracking, file output
-  presets.js          the ready-made marketplaces
-  presets-data.js     generated from templates/ by `npm run presets`
-templates/            the marketplaces' own template files used by the presets
-tests/                engine tests (node:test)
-tools/                make-presets.mjs, inspect.mjs
+index.html, src/main.tsx, src/app.tsx   the frame: sidebar, pages, messages
+src/pages/                              domains, marketplaces, export (with history), settings
+src/components/                         side panel, import dialog, marketplace editor, pills, hover help
+src/components/data-grid/, src/hooks/   the data grid (from tablecn / Dice UI, MIT), adapted: pills, header funnels
+src/components/ui/                      shadcn/ui components
+src/lib/workspace.ts                    the app's data: load, save, undo, backup
+src/lib/exporting.ts                    formats, making and saving the files
+src/index.css                           colours (light and dark) in one place
+js/core/                                the engine: templates, mapping, checks, CSV and Excel writing. No UI, tested.
+js/store.js, js/io.js                   storage and file saving
+templates/, tools/make-presets.mjs      marketplace templates; `npm run presets` turns them into js/core/presets-data.js
+tests/                                  `npm test`
 ```
+
+Colour rules: blue is for actions and what is selected, green ready or for sale, amber needs a look, red an error or deleting, violet sold. A colour never stands alone: there is always an icon or a word.
 
 To add a preset: put the template in `templates/`, add it to `tools/make-presets.mjs` and `js/core/presets.js`, run `npm run presets`, then `npm test`.
 
 ## Continuing in Google AI Studio
 
-Open work orders for AI Studio are in `docs/work-orders/` (start with the lowest number that isn't done).
 
 1. In AI Studio's **Build** mode, open the **+** menu in the prompt box and choose **Import from GitHub**. Pick this repository.
 2. If AI Studio asks how to run it: `npm install` then `npm run dev` (Vite, port 3000).
 3. Suggested first prompt:
 
-   > This is a plain JavaScript app (ES modules, no React) served by Vite. Keep js/core unchanged: it is the tested engine that reads marketplace templates and writes the upload files. Keep the UI as it is. First, run it and confirm that importing a CSV, adding the Afternic preset and downloading the Export zip all work.
+   > This is a React + TypeScript + Tailwind app on shadcn/ui (Base UI), served by Vite. Keep js/core unchanged: it is the tested engine that reads marketplace templates and writes the upload files. Keep the design as it is. First, run it and confirm that importing a CSV, adding the Afternic preset and downloading the Export zip all work.
 
 Useful next steps there:
 - **Storage across devices**: "Add Firebase Firestore as a storage backend in js/store.js, with the same functions as the IndexedDB backend, and Google sign-in. Keep IndexedDB as the fallback."

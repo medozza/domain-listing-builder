@@ -9,7 +9,7 @@ import { planImport, mergeImport, masterTable, gridFromPaste } from "../js/core/
 import { buildExport, renderFile, nextSent, newProfile, remapRules } from "../js/core/build.js";
 import { presetProfile } from "../js/core/presets.js";
 import { readXlsx, sheetGrid, writeSimpleXlsx } from "../js/core/xlsx.js";
-import { rowIssues } from "../js/ui/dashboard.js";
+import { rowIssues } from "../js/core/checks.js";
 
 const OUT = new URL("../.test-out/", import.meta.url);
 await mkdir(OUT, { recursive: true });
@@ -512,4 +512,34 @@ test("master list round trip through XLSX", async () => {
   const z = res.records.find((r) => r.key === "zinaty.com");
   assert.equal(z.lto, "Yes");
   assert.equal(z.lto_months, 24);
+});
+
+test("format choice: every marketplace can be saved as CSV, Excel or text", async () => {
+  const when = new Date(2026, 11, 22);
+  // CSV marketplace: own format unchanged, .txt has the same text, Excel has the same cells
+  const dnx = presetProfile("dnx").profile;
+  const b = buildExport(dnx, DOMAINS, { settings: SETTINGS });
+  const own = await renderFile(b, null, when);
+  const txt = await renderFile(b, null, when, "txt");
+  assert.equal(own.name, "DNX 2026-12-22.csv");
+  assert.equal(txt.name, "DNX 2026-12-22.txt");
+  assert.equal(txt.data, own.data);
+  const x = await renderFile(b, null, when, "xlsx");
+  assert.equal(x.name, "DNX 2026-12-22.xlsx");
+  const g = sheetGrid((await readXlsx(x.data)).sheets[0]);
+  assert.deepEqual(g[0], ["Domain", "Asking Price", "Reserve Price", "Min Offer"]);
+  assert.deepEqual([g[1][0], Number(g[1][1]), Number(g[1][3])], ["AgentIntranet.com", 7500, 100]);
+  // no header row: Excel starts with the first domain
+  const bs = presetProfile("brandstore").profile;
+  const h = sheetGrid((await readXlsx((await renderFile(buildExport(bs, DOMAINS, { settings: SETTINGS }), null, when, "xlsx")).data)).sheets[0]);
+  assert.equal(h[0][0], "AgentIntranet.com");
+  // Excel marketplace as CSV
+  const nc = presetProfile("nameclub");
+  const c = await renderFile(buildExport(nc.profile, DOMAINS, { settings: SETTINGS }), null, when, "csv");
+  assert.equal(c.name, "NameClub 2026-12-22.csv");
+  assert.match(c.data, /^Domain,Currency,Buy Now Price/);
+  // paste site as CSV uses commas, not its paste separator
+  const gn = presetProfile("gname").profile;
+  const gc = await renderFile(buildExport(gn, DOMAINS, { settings: SETTINGS }), null, when, "csv");
+  assert.ok(gc.data.includes("AgentIntranet.com,7500"));
 });

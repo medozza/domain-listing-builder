@@ -42,7 +42,7 @@ export function guessField(header, customNames = []) {
 /** Output formats for a column. */
 export const FORMATS = [
   { id: "", label: "As is" },
-  { id: "number", label: "Number, no separators" },
+  { id: "number", label: "Plain number" },
   { id: "integer", label: "Whole number" },
   { id: "YN", label: "Y / N" },
   { id: "yesno", label: "yes / no" },

@@ -2,7 +2,7 @@
 // cell from the column rules, checks the result and writes the CSV or XLSX file.
 import { FIELD, guessField, isCustom } from "./fields.js";
 import { toCSV } from "./csv.js";
-import { fillXlsx } from "./xlsx.js";
+import { fillXlsx, writeSimpleXlsx } from "./xlsx.js";
 import { hash, num, plainNumber, str, truthy, localDate, safeFileName, norm } from "./util.js";
 
 /** A new profile from an analysed template: every column gets a suggested rule. */
@@ -213,13 +213,24 @@ export function buildExport(profile, domains, opts = {}) {
   return { profile, rows, removalRows, skipped, gone, candidates, counts };
 }
 
-/** The upload file for a built export. templateBytes is needed for XLSX output. */
-export async function renderFile(built, templateBytes, when = new Date()) {
+/** The formats a file can be saved in. "txt" is the CSV text with a .txt name, or one line per domain for paste sites. */
+export const FILE_FORMATS = [{ id: "csv", label: "CSV" }, { id: "xlsx", label: "Excel" }, { id: "txt", label: "Text" }];
+/** The format this marketplace's file normally has. */
+export const ownFormat = (p) => (p.out === "paste" ? "txt" : p.out === "xlsx" ? "xlsx" : p.out === "txt" ? "txt" : "csv");
+/** Does saving in this format need the template workbook? */
+export const needsTemplate = (p, format) => (format || ownFormat(p)) === "xlsx" && p.template.kind === "xlsx";
+
+/**
+ * The upload file for a built export. format ("csv" | "xlsx" | "txt") overrides the marketplace's own.
+ * templateBytes is needed when an Excel template is filled in.
+ */
+export async function renderFile(built, templateBytes, when = new Date(), format = "") {
   const p = built.profile;
   const t = p.template;
+  const fmt = format || ownFormat(p);
   const all = [...built.rows.filter((r) => !r.skip), ...built.removalRows];
   const base = safeFileName(String(p.fileName || "{name} {date}").replace(/\{name\}/g, p.name).replace(/\{date\}/g, localDate(when)));
-  if (p.out === "paste") {
+  if (p.out === "paste" && fmt === "txt") {
     // one line per domain for sites with a paste box: no header, no quoting
     const sep = p.csv?.delimiter || ",";
     const clean = (v) => String(typeof v === "number" ? plainNumber(v) : v ?? "").split(sep).join(" ").replace(/[\r\n\t]+/g, " ").trim();
@@ -233,18 +244,26 @@ export async function renderFile(built, templateBytes, when = new Date()) {
     for (let i = 0; i < lines.length; i += size) batches.push(lines.slice(i, i + size).join("\n"));
     return { name: base + ".txt", data: lines.join("\r\n") + (lines.length ? "\r\n" : ""), type: "txt", batches, lines };
   }
-  if (p.out === "xlsx") {
+  if (fmt === "xlsx" && t.kind === "xlsx") {
     if (!templateBytes) throw new Error(`${p.name}: the template file is missing. Upload it again in Marketplaces.`);
     const keep = p.csv?.keepBelow !== false ? (t.subRows?.length || 0) : 0;
     const data = await fillXlsx(templateBytes, { sheet: t.sheet, headerRow: t.headerRow + keep, rows: all.map((r) => r.cells) });
     return { name: base + ".xlsx", data, type: "xlsx" };
   }
-  const c = p.csv || {};
+  // a paste site's "|" is for its paste box; a CSV or Excel copy uses commas
+  const c = p.out === "paste" ? { ...(p.csv || {}), delimiter: ",", eol: "\r\n", trimTrailing: false }
+    : p.out === "xlsx" ? { ...(p.csv || {}), bom: false } // some uploaders read a BOM as part of the first column's name
+    : p.csv || {};
   const width = t.cols.length;
   const pad = (r) => Array.from({ length: width }, (_, i) => (r[i] == null ? "" : r[i]));
   const header = t.headerRow ? t.cols.map((col) => col.raw) : null;
   const above = c.keepAbove && t.preamble?.length ? t.preamble.map(pad) : [];
   const below = c.keepBelow !== false && t.subRows?.length ? t.subRows.map(pad) : [];
+  if (fmt === "xlsx") {
+    const rows = [...above, ...(header ? [header] : []), ...below, ...all.map((r) => pad(r.cells))];
+    const data = await writeSimpleXlsx([{ name: "Sheet1", rows, headerAt: header ? above.length : -1 }]);
+    return { name: base + ".xlsx", data, type: "xlsx" };
+  }
   let body = all.map((r) => r.cells.map((v) => (typeof v === "number" ? plainNumber(v) : v)));
   // some uploaders want "domain.com" rather than "domain.com," when the later cells are empty
   if (c.trimTrailing) body = body.map((r) => { const x = [...r]; while (x.length > 1 && (x[x.length - 1] === "" || x[x.length - 1] == null)) x.pop(); return x; });
@@ -256,7 +275,7 @@ export async function renderFile(built, templateBytes, when = new Date()) {
   } else {
     text = toCSV(header, body, { delimiter: c.delimiter, eol: c.eol, bom: c.bom, quote: c.quoteAll ? "all" : "minimal", quoteHeader: c.quoteHeader, trailingNewline: c.trailingNewline });
   }
-  return { name: base + ".csv", data: text, type: "csv" };
+  return fmt === "txt" ? { name: base + ".txt", data: text, type: "txt" } : { name: base + ".csv", data: text, type: "csv" };
 }
 
 /** The change-tracking map after a file was saved. */

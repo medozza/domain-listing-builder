@@ -1,5 +1,7 @@
 # Work order WO-002: Redesign the app on shadcn/ui (React), in stages
 
+> **Done on 22 Dec 2026 by Claude, not AI Studio. Nothing here is left to do.** Differences from the plan: the old design was removed at once (no classic page), and Export also lets you pick CSV, Excel or text per file.
+
 - Issued: 22 Dec 2026, by SquadBound (owner)
 - For: Google AI Studio (Build mode), working on this repository
 - Depends on: WO-001 being **pushed to GitHub first** (see Stage 0)
