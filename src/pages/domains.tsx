@@ -81,7 +81,7 @@ function DomainCell({ row }: { row: Row }) {
 function TextEditor({ value, pendingChar, onValueChange, onCommit }: CellEditorProps) {
   const first = React.useRef(true);
   React.useEffect(() => { if (first.current && pendingChar) onValueChange(pendingChar); first.current = false; }, [pendingChar, onValueChange]);
-  return <Input autoFocus aria-label="Domain" className="h-9 min-w-60" value={String(value ?? "")} onChange={(e) => onValueChange(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); onCommit(); } }} />;
+  return <Input autoFocus aria-label="Domain" className="h-12 min-w-60 rounded-none border-0 bg-transparent px-2 shadow-none focus-visible:ring-0 dark:bg-transparent" value={String(value ?? "")} onChange={(e) => onValueChange(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); onCommit(); } }} />;
 }
 function MarketsCell({ row }: { row: Row }) {
   const d = store.domains.get(row.key);
@@ -287,7 +287,7 @@ export function DomainsPage() {
       </div>
       <div ref={box} className="relative min-h-64 flex-1">
         <Open.Provider value={setOpenKey}>
-          <DataGrid table={table} {...grid} height={height} stretchColumns aria-label="Domains" className="[&_[role=grid]]:rounded-lg [&_[role=grid]]:bg-background" />
+          <DataGrid table={table} {...grid} height={height} stretchColumns aria-label="Domains" className={cn("[&_[role=grid]]:rounded-lg [&_[role=grid]]:bg-background", rows.length > 0 && "[&_[role=grid]]:min-h-(--grid-min-h) [&_[role=grid]]:content-start", rows.length < 8 && "[&_[data-slot=data-grid-footer]]:z-1")} style={{ "--grid-min-h": `${Math.min(440, height)}px` } as React.CSSProperties} />
         </Open.Provider>
         {!rows.length ? (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">

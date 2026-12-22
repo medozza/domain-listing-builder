@@ -1556,6 +1556,7 @@ export function EditorCell<TData extends RowData>({
           className="min-w-(--anchor-width)"
           onOpenChange={onOpenChange}
           onKeyDown={onCellEditorKeyDown}
+          overlap
         >
           <Editor
             value={draftValue}
