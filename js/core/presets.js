@@ -157,9 +157,8 @@ export const PRESETS = [
   },
   {
     id: "dynadot", name: "Dynadot",
-    blurb: "Import Listings workbook (.xlsx), for domains in your Dynadot account.",
+    blurb: "Import Listings workbook (.xlsx): domains at Dynadot and verified domains from other registrars.",
     out: "xlsx",
-    only: { field: "x:Registrar", text: "dynadot" },
     lists: { 3: ["Yes", "No"], 8: ["Yes", "No"], 10: ["Yes", "No"] },
     cols: [
       field("domain", { req: true }),
@@ -177,7 +176,7 @@ export const PRESETS = [
       blank(),
     ],
     removal: { enabled: false, cols: {} },
-    notes: "In Dynadot: Aftermarket, Seller, My Listings, Bulk Upload. Leave “Cancel existing listings not listed in the XLSX file” unticked: it cancels every listing missing from this file. Tick “Set installment payment plan to max…” so a plan that is too long is capped instead of dropped. Same-name listings are overwritten. Only domains in your Dynadot account can be listed, so this file holds domains whose Registrar field contains Dynadot (import Deqo's My Names export to get that field) plus any you set to Always for Dynadot. Descriptions lose their commas, which Dynadot doesn't allow. Enable For-Sale Landing Page is No and the List on Afternic and List on Sedo columns are empty, because you list there directly; change them under Columns. Delete sold names in My Listings.",
+    notes: "In Dynadot: Aftermarket, Seller, My Listings, Bulk Upload. Leave “Cancel existing listings not listed in the XLSX file” unticked: it cancels every listing missing from this file. Tick “Set installment payment plan to max…” so a plan that is too long is capped instead of dropped. Same-name listings are overwritten. Every for-sale domain goes in, wherever it is registered: Dynadot lists domains from other registrars too, once they are added to your Dynadot account and their ownership is verified (add and verify new external names before uploading, or Dynadot skips them). Dynadot shows no for-sale lander for externally registered names. Descriptions lose their commas, which Dynadot doesn't allow. Enable For-Sale Landing Page is No and the List on Afternic and List on Sedo columns are empty, because you list there directly; change them under Columns. Delete sold names in My Listings.",
   },
   {
     id: "namepros", name: "NamePros",

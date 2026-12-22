@@ -303,21 +303,21 @@ test("Unstoppable Domains bulk listing CSV", async () => {
   assert.deepEqual(newProfile("UD", t).cols.map((c) => c.field), ["domain", "status", "price", "lto_months", "", "", "", "min", ""]);
 });
 
-test("Dynadot workbook: only Dynadot-registered names, prices as text like the sample", async () => {
+test("Dynadot workbook: every for-sale name, wherever registered; prices as text like the sample", async () => {
   const { profile, b64: data } = presetProfile("dynadot");
   const doms = [
     { ...DOMAINS[3], x: { Registrar: "Dynadot LLC" } },                       // Zinaty: at Dynadot, lease to own on
-    { ...DOMAINS[0], x: { Registrar: "GoDaddy.com, LLC" } },                  // not at Dynadot
-    { ...DOMAINS[1], x: {}, mk: { [profile.id]: { inc: "Yes" } } },           // JouleOS: marked Always
+    { ...DOMAINS[1], x: {} },                                                 // JouleOS: no registrar known
+    { ...DOMAINS[0], x: { Registrar: "GoDaddy.com, LLC" } },                  // external, Dynadot lists these too
   ];
   const b = buildExport(profile, doms, { settings: SETTINGS });
-  assert.deepEqual(b.rows.map((r) => r.key), ["zinaty.com", "jouleos.com"]);
-  assert.deepEqual(b.skipped.filtered, ["agentintranet.com"]);
+  assert.deepEqual(b.rows.map((r) => r.key), ["zinaty.com", "jouleos.com", "agentintranet.com"]);
+  assert.deepEqual(b.skipped.filtered, []);
   const f = await renderFile(b, b64(data), new Date(2026, 11, 21));
   assert.equal(f.name, "Dynadot 2026-12-21.xlsx");
   await writeFile(new URL(f.name, OUT), f.data);
   const g = sheetGrid((await readXlsx(f.data)).sheets[0]);
-  assert.equal(g.length, 3);
+  assert.equal(g.length, 4);
   assert.deepEqual(g[1], ["Zinaty.com", "USD", "2500", "Yes", "10", "", "", "Short easy to say in Arabic and English for Zinaty.com.", "Yes", 24, "No"]);
   assert.deepEqual(g[2], ["JouleOS.com", "USD", "", "Yes", "500", "", "", "", "", "", "No"]);
 });
