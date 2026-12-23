@@ -20,7 +20,7 @@ export type Profile = { id: string; name: string; template: Any; out: string; co
 export type HistoryItem = { id: string; at: string; iso: string; pid: string; name: string; file: string; mode: string; rows: number; removals: number; domains: string[]; removed: string[]; warnings: number };
 export type Settings = { currency: string; blocked: string[]; formats?: Record<string, string>; [k: string]: Any };
 export type Change = { key: string; after: Domain | null };
-export type Issue = { level: string; msg: string };
+export type Issue = { level: string; msg: string; short: string };
 
 const PRESET_DATA = PRESET_DATA_JS as Any;
 const clone = util.clone as <T>(o: T) => T;

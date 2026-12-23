@@ -48,7 +48,7 @@ export function SettingsPage() {
     <div className="mx-auto flex max-w-4xl flex-col gap-4 p-4 md:p-6">
       <PageHead title="Settings" />
       <Block title="Currency" text="Used for domains that have none of their own.">
-        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); saveCur(); }}><Input aria-label="Currency" className="h-9 w-24 uppercase" maxLength={3} value={cur} onChange={(e) => setCur(e.target.value)} /><Button size="lg" variant="outline" type="submit">Save</Button></form>
+        <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); saveCur(); }}><Input aria-label="Currency" className="h-9 w-24 uppercase" maxLength={3} value={cur} onChange={(e) => setCur(e.target.value)} /><Button size="lg" variant="outline" type="submit">Save currency</Button></form>
       </Block>
       <Block title="Never export" text="Domains that never go into any file, such as your own company's.">
         <Textarea aria-label="Never export, one domain per line" className="min-h-28 font-mono" placeholder={"example.com"} value={blocked} onChange={(e) => setBlocked(e.target.value)} />

@@ -47,7 +47,7 @@ export function MarketEditor({ start, onClose }: { start: Editing; onClose: () =
     if (preview) return;
     void (async () => { try { const b = await ws.templateBytes(p); if (b) setPreview((await analyze(t.file, b, { sheet: t.sheet || undefined, headerRow: t.headerRow })).preview); } catch { /* the preview is optional */ } })();
   }, []);
-  const leave = React.useCallback(async () => !dirty || ask("Leave without saving?", "Leave", { danger: true, detail: `Your changes to ${p.name} are lost.` }), [dirty, p.name]);
+  const leave = React.useCallback(async () => !dirty || ask("Leave without saving?", "Discard changes", { danger: true, cancel: "Keep editing", detail: `Your changes to ${p.name} will be lost.` }), [dirty, p.name]);
   React.useEffect(() => { setLeaveGuard(leave); return () => setLeaveGuard(null); }, [leave]);
 
   const relayout = async (opts: Any) => {
