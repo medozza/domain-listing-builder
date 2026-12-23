@@ -23,6 +23,7 @@
     --color-chart-1: var(--chart-1);
     --color-ring: var(--ring);
     --color-input: var(--input);
+    --color-control: var(--control);
     --color-border: var(--border);
     --color-destructive: var(--destructive);
     --color-accent-foreground: var(--accent-foreground);
@@ -67,6 +68,7 @@
     --destructive: oklch(0.577 0.245 27.325);
     --border: oklch(0.918 0.006 264);
     --input: oklch(0.88 0.01 264);
+    --control: oklch(0.64 0.02 264);
     --ring: oklch(0.623 0.19 260);
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
@@ -103,6 +105,7 @@
     --destructive: oklch(0.704 0.191 22.216);
     --border: oklch(1 0 0 / 10%);
     --input: oklch(1 0 0 / 15%);
+    --control: oklch(0.6 0.02 264);
     --ring: oklch(0.623 0.19 260);
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
@@ -130,6 +133,8 @@
   html {
     @apply font-sans;
     }
+  h1, h2, h3 { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
 }
 
 /* the domain grid: centred cells in two-line rows, a blue line after the frozen columns */
@@ -145,4 +150,11 @@
 /* people who ask their system for less motion get none */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Windows high contrast: it drops backgrounds and shadows, which is how focus and "selected" are shown here */
+@media (forced-colors: active) {
+  :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px; }
+  [aria-pressed="true"], [aria-current="page"], [role="tab"][aria-selected="true"], [data-slot="switch"][data-checked], [data-slot="checkbox"][data-checked] { border: 2px solid Highlight !important; }
+  [data-slot="switch-thumb"] { background: ButtonText !important; }
 }

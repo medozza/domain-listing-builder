@@ -19,13 +19,14 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { buildExport } from "@/lib/exporting";
+import { zipReady } from "@/lib/lazy";
 import { cn } from "@/lib/utils";
 import { message, type Profile, useWorkspace } from "@/lib/workspace";
 import { RowsTable } from "@/pages/export";
 import type { Editing } from "@/pages/marketplaces";
 
 type Any = any;
-const analyze = tplJs.analyzeTemplate as Any, remap = buildJs.remapRules as Any;
+const analyze: Any = async (...a: Any[]) => { await zipReady(); return (tplJs.analyzeTemplate as Any)(...a); }, remap = buildJs.remapRules as Any;
 const WHEN: [string, string][] = [["", "Every domain"], ["bin", "Buy now only"], ["offer", "Offers only"], ["lto", "Lease to own only"]];
 const Tick = ({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) => <label className="flex items-center gap-2.5 text-sm"><Checkbox checked={checked} onCheckedChange={(c) => onChange(!!c)} />{children}</label>;
 const Card = ({ title, children }: { title: string; children: React.ReactNode }) => <section className="flex flex-col gap-4 rounded-lg border bg-background p-5"><h2 className="font-medium">{title}</h2>{children}</section>;

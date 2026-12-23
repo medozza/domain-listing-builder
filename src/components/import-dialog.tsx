@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Pick } from "@/components/domain-sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { zipReady } from "@/lib/lazy";
 import { cn } from "@/lib/utils";
 import { message, useWorkspace } from "@/lib/workspace";
 
@@ -61,6 +62,7 @@ function Body({ onClose }: { onClose: () => void }) {
       const ext = file.name.split(".").pop()!.toLowerCase();
       if (ext === "xls") throw new Error("Save the file as .xlsx or .csv first.");
       if (ext === "xlsx" || ext === "xltx") {
+        await zipReady();
         const wb: any = await (xlsx.readXlsx as any)(bytes);
         const sh = wb.sheets.find((s: any) => s.state === "visible") || wb.sheets[0];
         start({ name: file.name, wb, sheet: sh.name, grid: (xlsx.sheetGrid as any)(sh, 50000) });
@@ -79,7 +81,7 @@ function Body({ onClose }: { onClose: () => void }) {
         <DialogHeader><DialogTitle>Add domains</DialogTitle><DialogDescription>Paste a list, or choose a file. Nothing is ever deleted by an import.</DialogDescription></DialogHeader>
         <label className="flex flex-col gap-1.5 text-sm">
           <span className="font-medium">One domain per line, with its buy now price if you like</span>
-          <Textarea autoFocus className="min-h-32 font-mono" placeholder={"example.com, 2500\nanother.io, 900"} value={paste} onChange={(e) => setPaste(e.target.value)} />
+          <Textarea autoFocus autoCapitalize="none" autoCorrect="off" spellCheck={false} className="min-h-32 font-mono" placeholder={"example.com, 2500\nanother.io, 900"} value={paste} onChange={(e) => setPaste(e.target.value)} />
         </label>
         <Button size="lg" className="self-start" disabled={!paste.trim()} onClick={() => start({ name: "pasted text", grid: gridFromPaste(paste) })}>Check the columns</Button>
         <FileDrop onFile={readFile} title="Drop a CSV or Excel file, or click to choose" note="Your own sheet, or an export from Deqo, Above.com or a registrar" />

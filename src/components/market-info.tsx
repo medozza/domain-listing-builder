@@ -26,11 +26,18 @@ export const Out = ({ href, children, className }: { href: string; children: Rea
   <a href={href} target="_blank" rel="noopener noreferrer" className={cn("inline-flex min-h-6 max-w-full items-center gap-1 rounded-sm text-blue-700 underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring dark:text-blue-300", className)}><span className="truncate">{children}</span><ExternalLink aria-hidden className="size-3.5 shrink-0" /><span className="sr-only"> (opens in a new tab)</span></a>
 );
 
+/** For names, codes and addresses: a phone shouldn't capitalise or "correct" them. */
+export const PLAIN = { autoCapitalize: "none", autoCorrect: "off", spellCheck: false } as const;
+/** Tells a screen reader how many rows the search or filter leaves. */
+export const Found = ({ n, of }: { n: number; of: number }) => <p role="status" className="sr-only">{n === of ? "" : `${n} of ${of} marketplaces shown`}</p>;
+/** The cell that names its row. */
+export const RowHead = ({ className, ...props }: React.ComponentProps<"th">) => <th scope="row" data-slot="table-cell" className={cn("p-2 text-left align-middle font-normal whitespace-nowrap", className)} {...props} />;
+
 export function SearchBox({ label, placeholder, value, onChange }: { label: string; placeholder: string; value: string; onChange: (v: string) => void }) {
   return (
     <InputGroup className="h-9 w-full bg-background sm:w-72">
       <InputGroupAddon><Search /></InputGroupAddon>
-      <InputGroupInput aria-label={label} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape" && value) { e.preventDefault(); onChange(""); } }} />
+      <InputGroupInput type="search" enterKeyHint="search" {...PLAIN} className="[&::-webkit-search-cancel-button]:hidden" aria-label={label} placeholder={placeholder} value={value} onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape" && value) { e.preventDefault(); onChange(""); } }} />
       {value ? <InputGroupAddon align="inline-end"><InputGroupButton size="icon-xs" aria-label="Clear the search" onClick={() => onChange("")}><X /></InputGroupButton></InputGroupAddon> : null}
     </InputGroup>
   );
@@ -59,7 +66,7 @@ export const rowClick = (toggle: () => void) => (e: React.MouseEvent) => {
   toggle();
 };
 export const DetailRow = ({ span, label, children }: { span: number; label: string; children: React.ReactNode }) => (
-  <TableRow className="bg-muted/40 hover:bg-muted/40"><TableCell colSpan={span} className="p-0 whitespace-normal"><div role="region" aria-label={label} className="grid gap-x-10 gap-y-6 p-4 text-sm leading-relaxed sm:px-6 lg:grid-cols-3">{children}</div></TableCell></TableRow>
+  <TableRow className="bg-muted/40 hover:bg-muted/40"><TableCell colSpan={span} className="p-0 whitespace-normal"><div role="group" aria-label={label} className="grid gap-x-10 gap-y-6 p-4 text-sm leading-relaxed sm:px-6 lg:grid-cols-3">{children}</div></TableCell></TableRow>
 );
 export const Part = ({ title, children }: { title: string; children: React.ReactNode }) => <section className="flex min-w-0 flex-col gap-2.5"><h2 className="font-semibold">{title}</h2>{children}</section>;
 export const Warn = ({ children }: { children: React.ReactNode }) => <p className="flex gap-2 rounded-md bg-amber-100 p-2.5 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200"><TriangleAlert aria-hidden className="mt-0.5 size-4 shrink-0" /><span>{children}</span></p>;

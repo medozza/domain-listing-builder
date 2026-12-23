@@ -5,8 +5,6 @@ import { toast } from "sonner";
 
 import * as buildJs from "../../js/core/build.js";
 import * as checksJs from "../../js/core/checks.js";
-import { PRESET_DATA as PRESET_DATA_JS } from "../../js/core/presets-data.js";
-import { PRESETS } from "../../js/core/presets.js";
 import * as util from "../../js/core/util.js";
 import { openStore as openStoreJs } from "../../js/store.js";
 
@@ -22,7 +20,8 @@ export type Settings = { currency: string; blocked: string[]; formats?: Record<s
 export type Change = { key: string; after: Domain | null };
 export type Issue = { level: string; msg: string; short: string };
 
-const PRESET_DATA = PRESET_DATA_JS as Any;
+// settings that only change how a page looks, not what goes into a file
+const LOOKS = new Set(["skipZip", "formats", "samplePrice", "marketSort"]);
 const clone = util.clone as <T>(o: T) => T;
 export const leftOut = buildJs.leftOut as (d: Domain, p: Profile, s: Settings) => string;
 export const rowIssues = checksJs.rowIssues as (d: Partial<Domain>, s: Settings) => Issue[];
@@ -41,11 +40,13 @@ class Workspace {
   history: HistoryItem[] = [];
   undoStack: { label: string; before: { key: string; rec: Domain | null }[] }[] = [];
   version = 0;
+  /** Moves only when something that ends up in a file changed, so pages can keep the files they built. */
+  dataVersion = 0;
   private tpl = new Map<string, Uint8Array>();
   private listeners = new Set<() => void>();
 
   subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; };
-  bump = () => { this.version++; for (const fn of this.listeners) fn(); };
+  bump = (data = true) => { this.version++; if (data) this.dataVersion++; for (const fn of this.listeners) fn(); };
 
   async start() {
     try {
@@ -72,6 +73,7 @@ class Workspace {
   private async fixOldDynadot() {
     const p = this.profiles.find((x) => x.preset === "dynadot" && x.only?.field === "x:Registrar" && !x.only.not && String(x.only.text).toLowerCase() === "dynadot");
     if (!p) return;
+    const { PRESETS } = await import("../../js/core/presets-list.js");
     const now = (PRESETS as Any[]).find((x) => x.id === "dynadot");
     if (await this.saveProfile({ ...p, only: undefined, notes: /Only domains in your Dynadot account/.test(p.notes || "") ? now.notes : p.notes })) toast.success("Dynadot now takes all your domains, not only the ones registered there");
   }
@@ -122,7 +124,7 @@ class Workspace {
   async saveSettings(patch: Partial<Settings>) {
     if (this.paused()) return;
     this.settings = { ...this.settings, ...patch };
-    this.bump();
+    this.bump(Object.keys(patch).some((k) => !LOOKS.has(k)));
     try { await this.store.saveSettings(this.settings); } catch (e) { toast.error("Couldn't save settings: " + message(e)); }
   }
   /** Save a marketplace; bytes is a new template file to keep with it. */
@@ -158,7 +160,10 @@ class Workspace {
     if (this.tpl.has(p.id)) return this.tpl.get(p.id)!;
     let bytes: Uint8Array | null = null;
     if (p.tplParts) bytes = util.bytesFromBase64(await this.store.loadTemplate(p.id, p.tplParts));
-    else if (p.preset && PRESET_DATA[p.preset]?.template.file === p.template.file) bytes = util.bytesFromBase64(PRESET_DATA[p.preset].b64);
+    else if (p.preset) {
+      const ready = ((await import("../../js/core/presets-data.js")).PRESET_DATA as Any)[p.preset];
+      if (ready?.template.file === p.template.file) bytes = util.bytesFromBase64(ready.b64);
+    }
     if (bytes) this.tpl.set(p.id, bytes);
     return bytes;
   }

@@ -22,6 +22,7 @@ import { useDataGrid } from "@/hooks/use-data-grid";
 import { getFilterFn } from "@/lib/data-grid-filters";
 import type { CellEditorProps } from "@/lib/data-grid-types";
 import { CHECK_OPTIONS, LTO_OPTIONS, SALE_OPTIONS, STATUS_OPTIONS } from "@/lib/options";
+import { zipReady } from "@/lib/lazy";
 import { cn } from "@/lib/utils";
 import { type Change, type Domain, isForSale, type Issue, leftOut, message, type Profile, rowIssues, useWorkspace, ws as store } from "@/lib/workspace";
 
@@ -81,7 +82,7 @@ function DomainCell({ row }: { row: Row }) {
 function TextEditor({ value, pendingChar, onValueChange, onCommit }: CellEditorProps) {
   const first = React.useRef(true);
   React.useEffect(() => { if (first.current && pendingChar) onValueChange(pendingChar); first.current = false; }, [pendingChar, onValueChange]);
-  return <Input autoFocus aria-label="Domain" className="h-12 min-w-60 rounded-none border-0 bg-transparent px-2 shadow-none focus-visible:ring-0 dark:bg-transparent" value={String(value ?? "")} onChange={(e) => onValueChange(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); onCommit(); } }} />;
+  return <Input autoFocus autoCapitalize="none" autoCorrect="off" spellCheck={false} inputMode="url" aria-label="Domain" className="h-12 min-w-60 rounded-none border-0 bg-transparent px-2 shadow-none focus-visible:ring-0 dark:bg-transparent" value={String(value ?? "")} onChange={(e) => onValueChange(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) { e.preventDefault(); onCommit(); } }} />;
 }
 function MarketsCell({ row }: { row: Row }) {
   const d = store.domains.get(row.key);
@@ -242,6 +243,7 @@ export function DomainsPage() {
   const download = async () => {
     try {
       const { header, rows: r } = masterTable(ws.list(), ws.profiles);
+      await zipReady();
       const bytes = await (writeSimpleXlsx as any)([{ name: "Domains", header, rows: r }]);
       if ((await (saveFile as any)(`Domain list ${localDate()}.xlsx`, bytes)) === "saved") toast.success("Domain list saved");
     } catch (e) { toast.error(message(e)); }
@@ -267,7 +269,7 @@ export function DomainsPage() {
         <div className="ms-auto flex w-full items-center gap-2 sm:w-auto">
           <InputGroup className="h-9 flex-1 bg-background sm:w-60">
             <InputGroupAddon><Search /></InputGroupAddon>
-            <InputGroupInput placeholder="Search" aria-label="Search domains" value={q} onChange={(e) => setQ(e.target.value)} />
+            <InputGroupInput type="search" enterKeyHint="search" autoCapitalize="none" autoCorrect="off" spellCheck={false} className="[&::-webkit-search-cancel-button]:hidden" placeholder="Search" aria-label="Search domains" value={q} onChange={(e) => setQ(e.target.value)} />
           </InputGroup>
           <table.Subscribe selector={(s: any) => ({ v: s.columnVisibility, f: s.columnFilters })}>
             {({ v, f }: any) => (

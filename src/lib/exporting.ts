@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import * as buildJs from "../../js/core/build.js";
 import { localDate } from "../../js/core/util.js";
 import * as io from "../../js/io.js";
+import { zipReady } from "@/lib/lazy";
 import { type Domain, message, type Profile, ws } from "@/lib/workspace";
 
 type Any = any;
@@ -22,6 +23,7 @@ export function build(p: Profile, mode: Mode, pend: Pending, list = ws.list()) {
 export type Made = { p: Profile; built: Any; file: { name: string; data: Any; batches?: string[]; lines?: string[] }; sent: Record<string, string> };
 
 export async function make(profiles: Profile[], mode: Mode, pend: Pending, format?: Fmt): Promise<Made[]> {
+  await zipReady();
   const out: Made[] = [];
   for (const p of profiles) {
     const b = build(p, mode, pend);

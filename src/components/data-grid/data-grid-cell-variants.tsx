@@ -62,7 +62,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { OptionPill } from "@/components/option-pill";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Command,
@@ -78,6 +77,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { X, Upload } from "lucide-react";
+
+// no column here is a date, so its picker only loads if one ever is
+const Calendar = React.lazy(() => import("@/components/ui/calendar").then((m) => ({ default: m.Calendar })));
 
 const CELL_EDITOR_CLASS_NAME =
   "flex w-72 flex-col gap-2.5 bg-popover text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 ring-inset outline-hidden";
@@ -999,7 +1001,7 @@ export function DateCell<TData extends RowData>(
         className="w-auto"
       >
         <div ref={calendarRef} className="contents">
-          <Calendar
+          <React.Suspense fallback={null}><Calendar
             captionLayout="dropdown"
             weekStartsOn={calendarLocale.weekStartsOn}
             formatters={calendarLocale.formatters}
@@ -1007,7 +1009,7 @@ export function DateCell<TData extends RowData>(
             defaultMonth={selectedDate}
             selected={selectedDate}
             onSelect={onDateSelect}
-          />
+          /></React.Suspense>
         </div>
       </CellEditorPopover>
       <span

@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>
+/* The saved theme, before anything is drawn, so a dark screen never flashes white */
+try { const t = localStorage.getItem("theme") || "system", d = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches); document.documentElement.classList.toggle("dark", d); document.documentElement.style.colorScheme = d ? "dark" : "light"; } catch {}
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='white' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>Domain Listing Builder</title>
 <meta name="description" content="Keeps one master list of domains and prices and writes each domain marketplace's own bulk upload file (Afternic, Sedo, Atom, Saw.com, Deqo, PerfectDomains, Daaz or any CSV/Excel template).">

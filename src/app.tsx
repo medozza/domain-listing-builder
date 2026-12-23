@@ -8,11 +8,9 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupConte
 import { Skeleton } from "@/components/ui/skeleton";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { ExportPage, MarketplacesPage, SettingsPage } from "@/lib/lazy";
 import { useWorkspace } from "@/lib/workspace";
 import { DomainsPage } from "@/pages/domains";
-import { ExportPage } from "@/pages/export";
-import { MarketplacesPage } from "@/pages/marketplaces";
-import { SettingsPage } from "@/pages/settings";
 
 const PAGES = [
   { id: "domains", label: "Domains", icon: Globe, view: DomainsPage },
@@ -39,7 +37,11 @@ export function App() {
     addEventListener("popstate", back);
     return () => removeEventListener("popstate", back);
   }, []);
-  const Page = PAGES.find((p) => p.id === page)!.view;
+  const label = PAGES.find((p) => p.id === page)!.label;
+  React.useEffect(() => { document.title = `${label} - Domain Listing Builder`; }, [label]);
+  // the menu answers at once; the page itself follows as soon as it is ready
+  const showing = React.useDeferredValue(page);
+  const Page = PAGES.find((p) => p.id === showing)!.view;
   return (
     <TooltipProvider delay={200}>
       <button type="button" onClick={() => document.getElementById("content")?.focus()} className="sr-only rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50">Skip to content</button>
@@ -48,7 +50,7 @@ export function App() {
         <SidebarInset className="min-w-0 overflow-hidden bg-canvas">
           <div className="flex h-12 shrink-0 items-center gap-2 border-b bg-background px-3 md:hidden"><SidebarTrigger /><span className="font-semibold">Listing builder</span></div>
           {ws.stale ? <p role="alert" className="flex items-center gap-2 bg-red-100 px-4 py-2 text-sm text-red-800 dark:bg-red-500/20 dark:text-red-200"><TriangleAlert className="size-4" />Your saved data didn't load. Changes are paused: reload the page.</p> : null}
-          <div id="content" tabIndex={-1} className="min-h-0 flex-1 overflow-auto outline-none">{ws.loading ? <Loading /> : <Page />}</div>
+          <div id="content" tabIndex={-1} className="min-h-0 flex-1 overflow-auto outline-none">{ws.loading ? <Loading /> : <React.Suspense fallback={<Loading />}><Page /></React.Suspense>}</div>
         </SidebarInset>
       </SidebarProvider>
       <AskHost />
@@ -58,7 +60,7 @@ export function App() {
 }
 
 function Loading() {
-  return <div aria-label="Loading your domains" className="flex flex-col gap-4 p-6"><Skeleton className="h-8 w-48" /><Skeleton className="h-9 w-full max-w-xl" /><Skeleton className="h-96 w-full" /></div>;
+  return <div role="status" aria-label="Loading" className="flex flex-col gap-4 p-6"><Skeleton className="h-8 w-48" /><Skeleton className="h-9 w-full max-w-xl" /><Skeleton className="h-96 w-full" /></div>;
 }
 
 function Nav({ page }: { page: PageId }) {
@@ -76,7 +78,7 @@ function Nav({ page }: { page: PageId }) {
         <SidebarTrigger className="group-data-[collapsible=icon]:hidden" />
       </SidebarHeader>
       <SidebarContent>
-        <SidebarGroup><SidebarGroupContent><SidebarMenu className="gap-1">
+        <nav aria-label="Pages"><SidebarGroup><SidebarGroupContent><SidebarMenu className="gap-1">
           <SidebarMenuItem className="hidden group-data-[collapsible=icon]:block"><SidebarTrigger className="size-8" /></SidebarMenuItem>
           {PAGES.map((p) => (
             <SidebarMenuItem key={p.id}>
@@ -84,7 +86,7 @@ function Nav({ page }: { page: PageId }) {
               {n[p.id] ? <SidebarMenuBadge>{n[p.id]}</SidebarMenuBadge> : null}
             </SidebarMenuItem>
           ))}
-        </SidebarMenu></SidebarGroupContent></SidebarGroup>
+        </SidebarMenu></SidebarGroupContent></SidebarGroup></nav>
       </SidebarContent>
       <SidebarFooter>
         <SidebarMenu className="gap-1">

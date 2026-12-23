@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { FACTS } from "../../js/core/facts.js";
 import { newProfile as newProfileJs } from "../../js/core/build.js";
-import { PRESETS as PRESETS_JS, presetProfile as presetProfileJs } from "../../js/core/presets.js";
+import { PRESETS as PRESETS_JS } from "../../js/core/presets-list.js";
 import { analyzeTemplate as analyzeJs } from "../../js/core/template.js";
 import { clone, num as numJs } from "../../js/core/util.js";
 import { readFileBytes } from "../../js/io.js";
@@ -13,7 +13,7 @@ import { ask, Chips, Help, MarketBadge, PageHead } from "@/components/bits";
 import { Pick } from "@/components/domain-sheet";
 import { FileDrop } from "@/components/import-dialog";
 import { MarketEditor } from "@/components/market-editor";
-import { CHECKED, type Commission, commission, DetailRow, factsFor, type Facts, type Fee, GoodToKnow, NameCell, NoMatch, Out, Part, rowClick, SearchBox, siteOf, UploadSteps, Warn, webUrl, youKeep } from "@/components/market-info";
+import { CHECKED, type Commission, commission, DetailRow, factsFor, type Facts, type Fee, Found, GoodToKnow, NameCell, NoMatch, Out, Part, PLAIN, rowClick, RowHead, SearchBox, siteOf, UploadSteps, Warn, webUrl, youKeep } from "@/components/market-info";
 import { Pill, TONE } from "@/components/option-pill";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -23,11 +23,11 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { FMT_LABEL, formatOf } from "@/lib/exporting";
+import { zipReady } from "@/lib/lazy";
 import { cn } from "@/lib/utils";
 import { message, type Profile, useWorkspace } from "@/lib/workspace";
 
 const PRESETS = PRESETS_JS as unknown as { id: string; name: string; blurb: string; notes?: string }[];
-const presetProfile = presetProfileJs as (id: string) => { profile: Profile };
 const num = numJs as (v: unknown) => number | null;
 export type Editing = { p: Profile; bytes: Uint8Array | null; isNew: boolean; preview?: any[][] };
 
@@ -77,7 +77,7 @@ export function MarketplacesPage() {
       </PageHead>
       {ws.profiles.length ? (
         <>
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <search className="flex flex-wrap items-center gap-x-4 gap-y-3">
             <SearchBox label="Search marketplaces" placeholder="Search name or website" value={q} onChange={setQ} />
             <Chips<Show> label="Commission" value={show} onChange={(v) => { setShow(v); setOpen(""); }} items={[{ id: "all", label: "All", n: rows.length }, { id: "known", label: "Commission known", n: known }, { id: "confirm", label: "To confirm", n: rows.length - known }]} />
             <div className="flex flex-wrap items-center gap-x-4 gap-y-3 text-sm max-sm:w-full lg:ms-auto">
@@ -85,9 +85,10 @@ export function MarketplacesPage() {
                 <InputGroup className="h-9 w-32 bg-background"><InputGroupAddon>$</InputGroupAddon><InputGroupInput inputMode="decimal" className="tabular-nums" value={sample} onChange={(e) => setSample(e.target.value)} onBlur={() => { if (price > 0) void ws.saveSettings({ samplePrice: price }); else setSample(String(ws.settings.samplePrice || 2500)); }} /></InputGroup></label>
               <label className="flex items-center gap-2 max-sm:w-full max-sm:justify-between"><span className="text-muted-foreground">Sort by</span><Pick className="w-48" value={sort} onChange={(v) => void ws.saveSettings({ marketSort: v })} options={SORTS} /></label>
             </div>
-          </div>
+            <Found n={shown.length} of={rows.length} />
+          </search>
           <div className="overflow-x-auto rounded-lg border bg-background">
-            <Table>
+            <Table aria-label="Marketplaces">
               <TableHeader className="bg-muted"><TableRow className="hover:bg-transparent">
                 <TableHead className="ps-4 max-sm:ps-3">Marketplace</TableHead><TableHead className="w-32 text-right max-sm:w-auto max-sm:px-1">Commission</TableHead><TableHead className="w-44 text-right max-sm:w-auto max-sm:ps-1 max-sm:pe-3 max-lg:pe-4">You keep</TableHead>
                 <TableHead className="w-28 ps-8 max-xl:hidden">Upload</TableHead><TableHead className="w-24 text-right max-xl:hidden">Domains</TableHead><TableHead className="w-32 ps-8 max-lg:hidden">In the .zip</TableHead><TableHead className="w-14 max-lg:hidden"><span className="sr-only">Actions</span></TableHead>
@@ -105,7 +106,7 @@ export function MarketplacesPage() {
                   return (
                     <React.Fragment key={p.id}>
                       <TableRow onClick={rowClick(() => toggle(p.id))} className="h-15 cursor-pointer">
-                        <TableCell className="ps-4 max-sm:ps-3 max-sm:whitespace-normal"><NameCell p={p} open={isOpen} onToggle={() => toggle(p.id)} /></TableCell>
+                        <RowHead className="ps-4 max-sm:ps-3 max-sm:whitespace-normal"><NameCell p={p} open={isOpen} onToggle={() => toggle(p.id)} /></RowHead>
                         <TableCell className="text-right tabular-nums max-sm:px-1"><span className={cn("font-medium", c.lo == null && "font-normal text-muted-foreground")}>{c.text}</span>{c.status === "check" ? <span className="block text-amber-800 dark:text-amber-300">To confirm</span> : c.status === "mine" ? <span className="block text-muted-foreground">Your rate</span> : null}</TableCell>
                         <TableCell className="text-right tabular-nums max-sm:ps-1 max-sm:pe-3 max-lg:pe-4">{keep ? range(keep) : <span className="text-muted-foreground">Not known</span>}</TableCell>
                         <TableCell className="ps-8 max-xl:hidden">{upload}</TableCell>
@@ -174,7 +175,7 @@ function Mine({ p, onEdit }: { p: Profile; onEdit: () => void }) {
   };
   const box = (k: keyof typeof f, label: string, more: React.ComponentProps<"input"> = {}) => (
     <div className="flex min-w-0 flex-col gap-1.5"><label htmlFor={`${id}-${k}-in`} className="font-medium">{label}</label>
-      <Input {...more} id={`${id}-${k}-in`} value={f[k]} aria-invalid={!!bad[k]} aria-describedby={`${id}-${k}`} onChange={(e) => { setF((o) => ({ ...o, [k]: e.target.value })); setBad((b) => ({ ...b, [k]: "" })); }} onBlur={() => save(k)} onKeyDown={(e) => { if (e.key === "Enter") save(k); }} />
+      <Input {...more} id={`${id}-${k}-in`} value={f[k]} aria-invalid={!!bad[k]} aria-describedby={`${id}-${k}`} onChange={(e) => { setF((o) => ({ ...o, [k]: e.target.value })); setBad((b) => ({ ...b, [k]: "" })); }} onBlur={() => save(k)} onKeyDown={(e) => { if (e.key === "Enter" && !e.nativeEvent.isComposing) save(k); }} />
       <span id={`${id}-${k}`} aria-live="polite" className="text-destructive empty:hidden">{bad[k]}</span></div>
   );
   return (
@@ -182,8 +183,8 @@ function Mine({ p, onEdit }: { p: Profile; onEdit: () => void }) {
       <h2 className="font-semibold">Your details</h2>
       <div className={cn("grid gap-4 sm:grid-cols-2", noSite ? "lg:grid-cols-[9rem_1fr_1fr_1fr_auto]" : "lg:grid-cols-[9rem_1fr_1fr_auto]")}>
         {box("rate", "Your rate (%)", { inputMode: "decimal", placeholder: "Theirs" })}
-        {noSite ? box("site", "Website", { placeholder: "example.com" }) : null}
-        {box("upload", "Upload page", { inputMode: "url", placeholder: "Paste its address for a quick link" })}
+        {noSite ? box("site", "Website", { ...PLAIN, inputMode: "url", placeholder: "example.com" }) : null}
+        {box("upload", "Upload page", { ...PLAIN, inputMode: "url", placeholder: "Paste its address for a quick link" })}
         {box("memo", "Note", { placeholder: "Only for you" })}
         <Button size="default" variant="outline" className="self-start lg:mt-[1.75rem]" onClick={onEdit}><Pencil />Edit columns</Button>
       </div>
@@ -200,13 +201,16 @@ function AddDialog({ onTemplate }: { onTemplate: (e: Editing) => void }) {
   const left = PRESETS.filter((x) => !have.has(x.id));
   const add = async (ids: string[]) => {
     setBusy(true);
-    for (const id of ids) await ws.saveProfile(presetProfile(id).profile);
-    setBusy(false);
+    try {
+      const { presetProfile } = await import("../../js/core/presets.js");
+      for (const id of ids) await ws.saveProfile(presetProfile(id).profile as unknown as Profile);
+    } catch (e) { toast.error("Couldn't add them: " + message(e)); return; } finally { setBusy(false); }
     toast.success(ids.length === 1 ? `${PRESETS.find((x) => x.id === ids[0])!.name} added` : `${ids.length} marketplaces added`);
   };
   const fromFile = async (file: File) => {
     try {
       const bytes = await (readFileBytes as any)(file);
+      await zipReady();
       const t: any = await (analyzeJs as any)(file.name, bytes);
       const base = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").replace(/\b(template|sample|bulk|upload|example|file)\b/gi, "").replace(/\s+/g, " ").trim();
       onTemplate({ p: (newProfileJs as any)(base || "New marketplace", t, ws.customNames()), bytes, isNew: true, preview: t.preview });

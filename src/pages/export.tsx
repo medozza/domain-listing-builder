@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { fieldLabel } from "../../js/core/fields.js";
 import { goTo } from "@/app";
 import { ask, Chips, HoverInfo, MarketBadge, PageHead, Tip } from "@/components/bits";
-import { DetailRow, NameCell, NoMatch, Part, rowClick, SearchBox, siteOf, UploadSteps, Warn } from "@/components/market-info";
+import { DetailRow, Found, NameCell, NoMatch, Part, rowClick, RowHead, SearchBox, siteOf, UploadSteps, Warn } from "@/components/market-info";
 import { Pill, TONE } from "@/components/option-pill";
 import { Pick } from "@/components/domain-sheet";
 import { Button } from "@/components/ui/button";
@@ -37,7 +37,7 @@ export function ExportPage() {
   const [show, setShow] = React.useState<Show>("all");
   const [open, setOpen] = React.useState("");
   const skip = new Set<string>(ws.settings.skipZip || []);
-  const all = React.useMemo(() => { const list = ws.list(); return ws.profiles.map((p) => ({ p, b: build(p, mode, pend, list) })); }, [ws.version, mode, pend]);
+  const all = React.useMemo(() => { const list = ws.list(); return ws.profiles.map((p) => ({ p, b: build(p, mode, pend, list) })); }, [ws.dataVersion, mode, pend]);
   const going = all.filter(({ p, b }) => !skip.has(p.id) && b.rows.length + b.removalRows.length > 0);
   const rows = going.reduce((n, { b }) => n + b.rows.length, 0);
   const look = going.filter(({ b }) => b.counts.errors || b.counts.warnings).length;
@@ -87,12 +87,13 @@ export function ExportPage() {
               <span className="text-sm text-muted-foreground tabular-nums">{plural(going.length, "file")} ticked, {plural(rows, "row")}. {look ? <b className="font-medium text-foreground">{look} need{look === 1 ? "s" : ""} a look.</b> : "No problems found."}{hidden ? ` The list below hides ${hidden} ticked file${hidden === 1 ? "" : "s"}.` : ""}</span>
               <Button size="lg" className="ms-auto max-sm:w-full" disabled={!going.length || busy} onClick={() => void run(going.map((g) => g.p), true)}><FileArchive />{busy ? "Making the files…" : "Download ticked files (.zip)"}</Button>
             </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            <search className="flex flex-wrap items-center gap-x-4 gap-y-3">
               <SearchBox label="Search marketplaces or domains" placeholder="Search marketplace or domain" value={q} onChange={setQ} />
               <Chips<Show> label="Check" value={show} onChange={setShow} items={[{ id: "all", label: "All", n: found.length }, { id: "look", label: "Needs a look", n: count("look"), tone: "bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300" }, { id: "ready", label: "Ready", n: count("ready") }, { id: "none", label: "Nothing to send", n: count("none") }]} />
-            </div>
+              <Found n={shown.length} of={found.length} />
+            </search>
             <div className="overflow-x-auto rounded-lg border bg-background">
-              <Table>
+              <Table aria-label="Files to upload">
                 <TableHeader className="bg-muted">
                   <TableRow className="hover:bg-transparent">
                     <TableHead className="w-10 ps-4 max-sm:w-8 max-sm:pe-1 max-sm:ps-3"><Checkbox aria-label={shown.length < found.length ? "Include the marketplaces shown in the .zip" : "Include every marketplace in the .zip"} disabled={!shown.length} checked={shown.length > 0 && onInView === shown.length} indeterminate={onInView > 0 && onInView < shown.length} onCheckedChange={(c) => setSkip(c ? [...skip].filter((id) => !inView.includes(id)) : [...new Set([...skip, ...inView])])} /></TableHead>
@@ -110,12 +111,12 @@ export function ExportPage() {
                       <React.Fragment key={p.id}>
                         <TableRow onClick={rowClick(() => toggle(p.id))} className={cn("h-15 cursor-pointer", (skip.has(p.id) || !any) && "text-muted-foreground")}>
                           <TableCell className="ps-4 max-sm:pe-1 max-sm:ps-3"><Checkbox aria-label={`Include ${p.name} in the .zip`} checked={!skip.has(p.id)} onCheckedChange={(c) => setSkip(c ? [...skip].filter((x) => x !== p.id) : [...skip, p.id])} /></TableCell>
-                          <TableCell className="max-sm:whitespace-normal max-sm:px-1">
+                          <RowHead className="max-sm:whitespace-normal max-sm:px-1">
                             <NameCell p={p} open={isOpen} onToggle={() => toggle(p.id)}>
                               {/* a phone has no room for the columns: what matters sits under the name, the rest in the row's menu */}
                               <span className="flex flex-wrap items-center gap-x-2 text-muted-foreground tabular-nums min-[380px]:flex-nowrap min-[380px]:whitespace-nowrap lg:hidden"><span>{plural(n, "domain")}</span>{check}</span>
                             </NameCell>
-                          </TableCell>
+                          </RowHead>
                           <TableCell className="tabular-nums max-lg:hidden">{any ? plural(n, "domain") : "Nothing"}{b.removalRows.length ? `, ${b.removalRows.length} off sale` : ""}
                             {hits.length ? <span className="block max-w-56 truncate text-muted-foreground">{hits[0]}{hits.length > 1 ? ` and ${hits.length - 1} more match` : ""}</span> : out ? <span className="block text-muted-foreground">{out} left out</span> : null}</TableCell>
                           <TableCell className="max-lg:hidden">{check}</TableCell>

@@ -85,7 +85,7 @@ tests/                                  `npm test`
 
 Colour rules: blue is for actions and what is selected, green ready or for sale, amber needs a look, red an error or deleting, violet sold. A colour never stands alone: there is always an icon or a word.
 
-To add a preset: put the template in `templates/`, add it to `tools/make-presets.mjs` and `js/core/presets.js`, run `npm run presets`, then `npm test`.
+To add a preset: put the template in `templates/`, add it to `tools/make-presets.mjs` and `js/core/presets-list.js`, run `npm run presets`, then `npm test`.
 
 ## Continuing in Google AI Studio
 

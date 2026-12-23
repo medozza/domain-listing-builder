@@ -127,7 +127,7 @@ function Editor({ d, leave, onClose, onRenamed }: { d: Domain; leave: React.RefO
         <TabsList className="mx-4 mt-3"><TabsTrigger value="details">Prices and details</TabsTrigger><TabsTrigger value="markets">Per marketplace</TabsTrigger></TabsList>
         <TabsContent value="details" className="min-h-0 overflow-y-auto p-4">
           <div className="grid grid-cols-2 gap-4">
-            <Labeled label="Domain">{field("domain")}</Labeled>
+            <Labeled label="Domain">{field("domain", { autoCapitalize: "none", autoCorrect: "off", spellCheck: false, inputMode: "url" })}</Labeled>
             <Labeled label="Status"><Pick value={f.status} onChange={set("status")} options={STATUS_OPTIONS.map((o) => o.value)} /></Labeled>
             <Labeled label="Min offer">{field("min", { inputMode: "decimal" })}</Labeled>
             <Labeled label="Buy now price">{field("price", { inputMode: "decimal" })}</Labeled>

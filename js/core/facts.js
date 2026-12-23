@@ -1,7 +1,7 @@
 // What each marketplace charges, where it lives and how its upload goes, looked up by preset id.
 // Commissions are what the seller pays. status: "ok" (the site's own page or a current article),
 // "check" (old or unclear source, confirm it), "none" (no published rate found). Never guess a rate here.
-import { PRESETS } from "./presets.js";
+import { PRESETS } from "./presets-list.js";
 
 export const CHECKED = "2026-12-23";
 // fee: label, percent (a number or [low, high]), own = a buyer you bring yourself or a service, so not part of the headline rate
