@@ -1,5 +1,8 @@
 {
   "name": "Domain Listing Builder",
   "description": "Keeps one master list of domains and prices and writes each domain marketplace's own bulk upload file (Afternic, Sedo, Atom, Saw.com, Deqo, PerfectDomains, Daaz or any CSV/Excel template).",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

@@ -11,7 +11,7 @@ export const STATUS_OPTIONS: ColumnSelectOption[] = [
   { value: "Dropped", label: "Dropped", icon: CircleX, plain: true, tone: "text-red-600 dark:text-red-400" },
 ];
 export const SALE_OPTIONS: ColumnSelectOption[] = [
-  { value: "Auto", label: "Auto", plain: true },
+  { value: "Auto", label: "Auto", tone: "border-border text-muted-foreground" },
   { value: "Buy now", label: "Buy now", tone: "border-blue-300 text-blue-700 dark:border-blue-500/50 dark:text-blue-300" },
   { value: "Make offer", label: "Make offer", tone: "border-amber-300 text-amber-800 dark:border-amber-500/50 dark:text-amber-300" },
   { value: "Buy now or offer", label: "Buy now or offer", tone: "border-emerald-300 text-emerald-700 dark:border-emerald-500/50 dark:text-emerald-300" },
@@ -22,7 +22,7 @@ export const LTO_OPTIONS: ColumnSelectOption[] = [
   { value: "No", label: "No", tone: "border-border text-muted-foreground" },
 ];
 export const CHECK_OPTIONS: ColumnSelectOption[] = [
-  { value: "Ready", label: "Ready", icon: CircleCheck, plain: true, tone: "text-emerald-600 dark:text-emerald-400" },
+  { value: "Ready", label: "Ready", icon: CircleCheck, tone: TONE.good },
   { value: "Needs a look", label: "Needs a look", icon: TriangleAlert, tone: TONE.warn },
-  { value: "Not for sale", label: "Not for sale", plain: true },
+  { value: "Not for sale", label: "Not for sale", tone: TONE.off },
 ];

@@ -90,7 +90,7 @@ function MarketsCell({ row }: { row: Row }) {
   const inn: Profile[] = [], out: [Profile, string][] = [];
   for (const p of store.profiles) { const why = leftOut(d, p, store.settings); if (why) out.push([p, why]); else inn.push(p); }
   return (
-    <HoverInfo trigger={<button type="button" tabIndex={-1} onMouseDown={(e) => e.stopPropagation()} className={cn("-mx-1 h-7 rounded-md px-1 tabular-nums underline decoration-muted-foreground/40 decoration-dotted underline-offset-4 outline-none hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring", inn.length === total && "text-muted-foreground")}>{inn.length} of {total}</button>}>
+    <HoverInfo trigger={<button type="button" tabIndex={-1} onMouseDown={(e) => e.stopPropagation()} className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"><Pill className={cn("tabular-nums", inn.length ? TONE.info : TONE.off)}>{inn.length} of {total}</Pill></button>}>
       {inn.length ? <p><b className="font-medium">Goes to:</b> {inn.map((p) => p.name).join(", ")}</p> : <p>No marketplace gets this domain.</p>}
       {out.length ? <ul className="flex flex-col gap-0.5 text-muted-foreground">{out.map(([p, why]) => <li key={p.id}>{p.name}: {WHY[why] ?? why}</li>)}</ul> : null}
     </HoverInfo>
@@ -103,7 +103,7 @@ function CheckCell({ row }: { row: Row }) {
   const o = CHECK_OPTIONS.find((c) => c.value === row.check)!;
   if (!issues.length) return <OptionPill option={o} label={o.label} />;
   return (
-    <HoverInfo align="end" trigger={<button type="button" tabIndex={-1} onMouseDown={(e) => e.stopPropagation()} className="max-w-full rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"><OptionPill option={o} label={issues[0].short + (issues.length > 1 ? ` +${issues.length - 1}` : "")} /></button>}>
+    <HoverInfo align="end" trigger={<button type="button" tabIndex={-1} onMouseDown={(e) => e.stopPropagation()} className="max-w-full rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring"><OptionPill option={o} label={issues.length > 1 ? `${issues.length} to look at` : o.label} /></button>}>
       <ul className="flex list-disc flex-col gap-1 ps-4">{issues.map((i) => <li key={i.msg}>{i.msg}</li>)}</ul>
     </HoverInfo>
   );
@@ -115,10 +115,10 @@ const COLUMNS: any[] = [
   getDataGridSelectColumn<Row>({ size: 44 }),
   { id: "domain", accessorKey: "domain", header: "Domain", size: 235, filterFn, enableHiding: false, cell: ({ row }: any) => <DomainCell row={row.original} />, meta: { label: "Domain", editor: TextEditor, parseValue: (t: string) => t.trim(), filter: "text" } },
   { id: "status", accessorKey: "status", header: "Status", size: 130, filterFn, meta: { label: "Status", variant: "select", options: STATUS_OPTIONS, emptyValue: "For sale", filter: "select", filterOptions: STATUS_OPTIONS } },
-  { id: "min", accessorKey: "min", header: "Min offer", size: 122, filterFn, meta: { label: "Min offer", emptyLabel: "Not set", variant: "number", min: 0, format: money, filter: "number" } },
-  { id: "price", accessorKey: "price", header: "Buy now", size: 122, filterFn, meta: { label: "Buy now", emptyLabel: "Not set", variant: "number", min: 0, format: money, filter: "number" } },
-  { id: "sale_type", accessorKey: "sale_type", header: "Sale type", size: 136, filterFn, meta: { label: "Sale type", variant: "select", options: SALE_OPTIONS, emptyValue: "Auto", filter: "select", filterOptions: SALE_OPTIONS } },
-  { id: "check", accessorKey: "check", header: "Check", size: 184, filterFn, enableCellEditing: false, cell: ({ row }: any) => <CheckCell row={row.original} />, meta: { label: "Check", filter: "select", filterOptions: CHECK_OPTIONS } },
+  { id: "min", accessorKey: "min", header: "Min offer", size: 122, filterFn, meta: { label: "Min offer", variant: "number", min: 0, format: money, filter: "number" } },
+  { id: "price", accessorKey: "price", header: "Buy now", size: 122, filterFn, meta: { label: "Buy now", variant: "number", min: 0, format: money, filter: "number" } },
+  { id: "sale_type", accessorKey: "sale_type", header: "Sale type", size: 165, filterFn, meta: { label: "Sale type", variant: "select", options: SALE_OPTIONS, emptyValue: "Auto", filter: "select", filterOptions: SALE_OPTIONS } },
+  { id: "check", accessorKey: "check", header: "Check", size: 150, filterFn, enableCellEditing: false, cell: ({ row }: any) => <CheckCell row={row.original} />, meta: { label: "Check", filter: "select", filterOptions: CHECK_OPTIONS } },
   { id: "goes", accessorKey: "goes", header: "Marketplaces", size: 146, filterFn, enableCellEditing: false, cell: ({ row }: any) => <MarketsCell row={row.original} />, meta: { label: "Marketplaces", filter: "number" } },
   { id: "registrar", accessorKey: "registrar", header: "Registrar", size: 170, filterFn, meta: { label: "Registrar", variant: "text", filter: "text" } },
   { id: "floor", accessorKey: "floor", header: "Floor", size: 120, filterFn, meta: { label: "Floor", variant: "number", min: 0, format: money, filter: "number" } },
@@ -217,12 +217,11 @@ export function DomainsPage() {
     void ws.commit(changes, label);
   };
 
-  // on a phone the name stays put and the prices come first
-  const phone = narrow ? { columnOrder: ["select", "domain", "price", "min", "check", "status"], columnSizing: { domain: 188, price: 112, min: 112 } } : {};
+  const pinned = narrow ? ["select"] : ["select", "domain"];
   const { table, ...grid } = useDataGrid<Row>({
     data: rows, columns: COLUMNS, getRowId: (r) => r.id, onDataChange, enablePaste: true, enableUndoRedo: false, enableRowDeletion: false,
     createRow: () => newDraft(),
-    initialState: { rowHeight: "medium", columnPinning: { start: ["select", "domain"], end: [] }, ...phone } as any,
+    initialState: { rowHeight: "medium", columnPinning: { start: pinned, end: [] } } as any,
   });
   const keysOf = (sel: Record<string, boolean>) => rows.filter((r) => sel[r.id] && !isDraft(r)).map((r) => r.key);
   const addDraft = () => {
@@ -254,9 +253,9 @@ export function DomainsPage() {
         title="Domains"
         help={<ul className="flex list-disc flex-col gap-1.5 ps-4"><li>Double-click a cell, or press Enter, to edit it. Changes save by themselves.</li><li>Copy cells from Excel or Google Sheets and paste them here with Ctrl+V. Pasting past the last row adds domains.</li><li>Ctrl+Z undoes the last change.</li><li>Tick rows to edit many at once.</li></ul>}
       >
-        {last ? <Tip text={`Undo ${last.label}`}><Button size="lg" variant="ghost" onClick={() => void ws.undo()}><Undo2 /><span className="max-sm:sr-only">Undo</span></Button></Tip> : null}
-        <Button size="lg" variant="outline" onClick={download} disabled={!all.length}><Download /><span className="max-sm:sr-only">Download list</span></Button>
-        <Button size="lg" variant="outline" onClick={() => setImporting(true)}>Import list</Button>
+        {last ? <Tip text={`Undo ${last.label}`}><Button size="lg" variant="ghost" onClick={() => void ws.undo()}><Undo2 />Undo</Button></Tip> : null}
+        <Button size="lg" variant="outline" onClick={download} disabled={!all.length}><Download />Download list</Button>
+        <Button size="lg" variant="outline" onClick={() => setImporting(true)}>Import or paste</Button>
         <Button size="lg" onClick={addDraft}><Plus />Add domain</Button>
       </PageHead>
       <div className="flex flex-wrap items-center gap-2">
@@ -294,7 +293,7 @@ export function DomainsPage() {
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center">
             <p className="text-base font-medium">{all.length ? "No domain matches" : "No domains yet"}</p>
             <p className="max-w-sm text-sm text-muted-foreground">{all.length ? "Try another search or filter." : "Type one, paste a list, or bring in the sheet you already keep."}</p>
-            {!all.length ? <div className="pointer-events-auto flex gap-2"><Button size="lg" onClick={addDraft}><Plus />Add domain</Button><Button size="lg" variant="outline" onClick={() => setImporting(true)}>Import list</Button></div> : null}
+            {!all.length ? <div className="pointer-events-auto flex gap-2"><Button size="lg" onClick={addDraft}><Plus />Add domain</Button><Button size="lg" variant="outline" onClick={() => setImporting(true)}>Import or paste</Button></div> : null}
           </div>
         ) : null}
         <table.Subscribe selector={(s: any) => s.rowSelection}>
@@ -312,32 +311,10 @@ export function DomainsPage() {
           }}
         </table.Subscribe>
       </div>
-      {all.length ? <table.Subscribe selector={(s: any) => s.columnFilters}>{() => <Totals rows={table.getRowModel().rows.map((r: any) => r.original)} of={all.length} />}</table.Subscribe> : null}
       <DomainSheet domainKeyOpen={openKey} onClose={() => setOpenKey(null)} onRenamed={(from, to) => rowIds.set(to, rowId(from))} />
       <ImportDialog open={importing} onClose={() => setImporting(false)} />
       <BulkDialog keys={bulk} onClose={() => setBulk(null)} />
     </div>
-  );
-}
-
-/** What the rows on screen add up to. Follows the search and every filter; a missing price is counted, not taken as zero. */
-function Totals({ rows, of }: { rows: Row[]; of: number }) {
-  const shown = rows.filter((r) => !isDraft(r));
-  const sale = shown.map((r) => store.domains.get(r.key)!).filter((d) => d && isForSale(d));
-  const sums = new Map<string, number>();
-  let none = 0;
-  for (const d of sale) {
-    if (d.price == null) { none++; continue; }
-    const cur = (d.currency || store.settings.currency || "USD").toUpperCase();
-    sums.set(cur, (sums.get(cur) || 0) + d.price);
-  }
-  return (
-    <p role="status" className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground tabular-nums">
-      <span>{shown.length === of ? `${of} domain${of === 1 ? "" : "s"}` : `${shown.length} of ${of} domains`}</span>
-      <span>{sale.length} for sale</span>
-      {sums.size ? <span>Buy now total <b className="font-medium text-foreground">{[...sums].map(([c, n]) => `${n.toLocaleString("en-US", { maximumFractionDigits: 2 })} ${c}`).join(" + ")}</b></span> : null}
-      {none ? <span>{none} without a buy now price</span> : null}
-    </p>
   );
 }
 

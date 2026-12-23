@@ -1,5 +1,5 @@
 // Everything about one domain, in a panel on the right.
-import { CircleCheck, Plus, Trash2, TriangleAlert } from "lucide-react";
+import { Plus, Trash2, TriangleAlert } from "lucide-react";
 import * as React from "react";
 
 import { domainDisplay, domainKey, num, str } from "../../js/core/util.js";
@@ -11,7 +11,7 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { SALE_OPTIONS, STATUS_OPTIONS } from "@/lib/options";
-import { type Domain, type Issue, rowIssues, useWorkspace } from "@/lib/workspace";
+import { type Domain, useWorkspace } from "@/lib/workspace";
 
 export function Labeled({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
   return <label className={`flex min-w-0 flex-col gap-1.5 text-sm ${className}`}><span className="font-medium">{label}</span>{children}</label>;
@@ -54,8 +54,6 @@ function Editor({ d, leave, onClose, onRenamed }: { d: Domain; leave: React.RefO
   const [before] = React.useState(now);
   const dirty = now !== before;
   // closing the panel (Escape, the X, a click outside, Cancel) asks first when something was changed
-  // the checks follow what is typed, before it is saved
-  const issues: Issue[] = rowIssues({ ...d, status: f.status, price: num(f.price), min: num(f.min), currency: f.currency.trim(), sale_type: f.sale_type, lto: f.lto, lto_months: num(f.lto_months) }, ws.settings);
   const close = async () => {
     if (dirty && !(await ask("Close without saving?", "Discard changes", { danger: true, cancel: "Keep editing", detail: `Your changes to ${d.domain || d.key} will be lost.` }))) return;
     onClose();
@@ -117,11 +115,6 @@ function Editor({ d, leave, onClose, onRenamed }: { d: Domain; leave: React.RefO
       <SheetHeader className="border-b">
         <SheetTitle className="text-lg">{d.domain || d.key}</SheetTitle>
         <SheetDescription>{ws.profiles.filter((p) => ws.goesTo(d, p)).length} of {ws.profiles.length} marketplaces get this domain</SheetDescription>
-        <div role="status" className="text-sm">
-          {issues.length
-            ? <ul className="flex flex-col gap-1 rounded-md bg-amber-100 px-3 py-2 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300">{issues.map((i) => <li key={i.msg} className="flex gap-2"><TriangleAlert className="mt-0.5 size-4 shrink-0" />{i.msg}</li>)}</ul>
-            : <p className="flex items-center gap-2 text-muted-foreground">{f.status === "For sale" ? <><CircleCheck className="size-4 text-emerald-600 dark:text-emerald-400" />Ready: no problems found</> : `${f.status}: left out of the for-sale files`}</p>}
-        </div>
       </SheetHeader>
       <Tabs value={tab} onValueChange={(v) => setTab(String(v))} className="min-h-0 flex-1 gap-0">
         <TabsList className="mx-4 mt-3"><TabsTrigger value="details">Prices and details</TabsTrigger><TabsTrigger value="markets">Per marketplace</TabsTrigger></TabsList>
@@ -170,7 +163,7 @@ function Editor({ d, leave, onClose, onRenamed }: { d: Domain; leave: React.RefO
         </TabsContent>
       </Tabs>
       <SheetFooter className="flex-row border-t">
-        <Button size="lg" onClick={save}>Save changes</Button>
+        <Button size="lg" onClick={save}>Save</Button>
         <Button size="lg" variant="outline" onClick={() => void close()}>Cancel</Button>
         <Button size="lg" variant="ghost" className="ms-auto text-destructive" onClick={remove}><Trash2 />Delete</Button>
       </SheetFooter>

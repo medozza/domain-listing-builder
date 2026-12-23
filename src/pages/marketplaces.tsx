@@ -45,11 +45,11 @@ export function MarketplacesPage() {
     if (await ws.saveProfile(p, await ws.templateBytes(src).catch(() => null))) toast.success(`Made ${p.name}`);
   };
   const remove = async (p: Profile) => {
-    if (await ask(`Remove ${p.name}?`, "Remove", { danger: true, detail: "This deletes its column setup and template. Your domains and history stay." })) await ws.deleteProfile(p.id);
+    if (await ask(`Remove ${p.name}?`, "Remove", { danger: true, detail: "Its column setup and template go. Your domains and history stay." })) await ws.deleteProfile(p.id);
   };
   return (
     <div className="flex flex-col gap-4 p-4 md:p-6">
-      <PageHead title="Marketplaces" help={<p>Each marketplace has its own file format. The switch decides whether its file goes into the .zip on Export. Click a card to change its columns and rules.</p>}>
+      <PageHead title="Marketplaces" help={<p>Each marketplace has its own file format. The switch decides whether it's part of “Download all” on Export. Click a card to change its columns and rules.</p>}>
         {ws.profiles.length > 8 ? <InputGroup className="h-9 w-52 bg-background"><InputGroupAddon><Search /></InputGroupAddon><InputGroupInput aria-label="Search marketplaces" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} /></InputGroup> : null}
         <Button size="lg" onClick={() => setAdding(true)}><Plus />Add marketplace</Button>
       </PageHead>
@@ -66,7 +66,7 @@ export function MarketplacesPage() {
                 </div>
                 <div className="relative z-10 flex items-center gap-0.5">
                   <Help label={`About ${p.name}`} className="w-96"><Steps text={p.notes} /></Help>
-                  <Switch aria-label={`Include ${p.name} in the .zip`} checked={on} onCheckedChange={(c) => void ws.saveSettings({ skipZip: c ? [...skip].filter((x) => x !== p.id) : [...skip, p.id] })} className="mx-1" />
+                  <Switch aria-label={`Include ${p.name} in Download all`} checked={on} onCheckedChange={(c) => void ws.saveSettings({ skipZip: c ? [...skip].filter((x) => x !== p.id) : [...skip, p.id] })} className="mx-1" />
                   <DropdownMenu>
                     <DropdownMenuTrigger render={<Button size="icon" variant="ghost" aria-label={`More for ${p.name}`}><MoreHorizontal /></Button>} />
                     <DropdownMenuContent align="end" className="w-44"><DropdownMenuItem onClick={() => edit(p)}><Pencil />Edit</DropdownMenuItem><DropdownMenuItem onClick={() => void copy(p)}><Copy />Duplicate</DropdownMenuItem><DropdownMenuItem variant="destructive" onClick={() => void remove(p)}><Trash2 />Remove</DropdownMenuItem></DropdownMenuContent>

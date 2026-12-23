@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Builds marketplace upload files (Afternic, Sedo, Atom, Deqo and any other template) from one master domain list.",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host 0.0.0.0 --port 3000",
     "build": "vite build",
     "typecheck": "tsc --noEmit -p .",
     "preview": "vite preview",
