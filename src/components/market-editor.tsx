@@ -147,7 +147,7 @@ export function MarketEditor({ start, onClose }: { start: Editing; onClose: () =
           </Card>
         </TabsContent>
 
-        <TabsContent value="notes" className="max-w-3xl"><Card title="Upload steps"><p className="text-sm text-muted-foreground">Shown when you hover the question mark next to this marketplace.</p><Textarea aria-label="Upload steps" className="min-h-48" value={p.notes || ""} onChange={(e) => patch({ notes: e.target.value })} /></Card></TabsContent>
+        <TabsContent value="notes" className="max-w-3xl"><Card title="Upload steps"><p className="text-sm text-muted-foreground">Shown when you open this marketplace on Marketplaces or Export. Changing them replaces the ready-made steps.</p><Textarea aria-label="Upload steps" className="min-h-48" value={p.notes || ""} onChange={(e) => patch({ notes: e.target.value })} /></Card></TabsContent>
 
         <TabsContent value="template" className="flex flex-col gap-4">
           <Card title={t.file}>

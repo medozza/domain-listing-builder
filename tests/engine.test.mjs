@@ -7,7 +7,7 @@ import { domainKey, domainDisplay, num } from "../js/core/util.js";
 import { analyzeTemplate, diffTemplates } from "../js/core/template.js";
 import { planImport, mergeImport, masterTable, gridFromPaste } from "../js/core/master.js";
 import { buildExport, renderFile, nextSent, newProfile, remapRules } from "../js/core/build.js";
-import { presetProfile } from "../js/core/presets.js";
+import { PRESETS, presetProfile } from "../js/core/presets.js";
 import { readXlsx, sheetGrid, writeSimpleXlsx } from "../js/core/xlsx.js";
 import { rowIssues } from "../js/core/checks.js";
 
@@ -566,4 +566,37 @@ test("import counts domains, not lines", () => {
   // changed on one line and put back on the next: nothing to save
   const back = imp(head + "a.com\t1\na.com\t300", r.records);
   assert.deepEqual([back.added, back.updated, back.unchanged, back.records.length], [0, 0, 1, 0]);
+});
+
+test("marketplace facts: every preset has them, and a missing rate is never guessed", async () => {
+  const { FACTS, commission, factsFor, ownSteps, webUrl } = await import("../js/core/facts.js");
+  assert.deepEqual(Object.keys(FACTS).sort(), PRESETS.map((p) => p.id).sort());
+  for (const [id, f] of Object.entries(FACTS)) {
+    assert.ok(webUrl(f.site) && f.steps.length && f.rules.length, id);
+    assert.equal(f.status === "none", f.fees.length === 0, id);
+    if (f.fees.length) assert.ok(webUrl(f.source), id + " needs a source");
+    for (const x of f.fees) assert.ok(x.lo >= 0 && x.hi >= x.lo && x.hi <= 100, id);
+    assert.ok(ownSteps(presetProfile(id).profile), id);
+  }
+  const dnx = presetProfile("dnx").profile;
+  assert.equal(commission(dnx).text, "Not known");
+  assert.equal(factsFor({ name: "My own site" }), null);
+  assert.equal(ownSteps({ ...dnx, notes: "My own steps" }), false);
+});
+
+test("commission and what the seller keeps", async () => {
+  const { commission, webUrl, youKeep } = await import("../js/core/facts.js");
+  const p = (id, mine) => ({ ...presetProfile(id).profile, mine });
+  assert.equal(commission(p("afternic")).text, "15–30%");
+  assert.deepEqual(youKeep(2500, commission(p("afternic"))), [1750, 2125]);
+  assert.deepEqual(youKeep(100, commission(p("saw"))), [25, 25]); // the $75 minimum is more than 9%
+  assert.deepEqual(youKeep(20, commission(p("saw"))), [0, 0]);
+  assert.deepEqual(youKeep(1000, commission(p("fruits"))), [901, 901]);
+  assert.equal(commission(p("dynadot")).text, "10%"); // the rate for your own buyer stays out of the headline
+  assert.equal(youKeep(2500, commission(p("dnx"))), null);
+  assert.deepEqual(youKeep(2500, commission(p("dnx", { rate: 10 }))), [2250, 2250]);
+  assert.equal(commission(p("afternic", { rate: 20 })).status, "mine");
+  assert.equal(commission(p("namepros", { rate: 0 })).text, "0%");
+  assert.equal(webUrl("sedo.com"), "https://sedo.com/");
+  for (const bad of ["javascript:alert(1)", "not a link", "localhost", ""]) assert.equal(webUrl(bad), "");
 });
