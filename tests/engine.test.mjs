@@ -119,6 +119,8 @@ test("pasted prices with a thousands comma", () => {
   assert.deepEqual(cells("a-sample.com,900,100"), ["a-sample.com", "900", "100"]);
   assert.deepEqual(cells("a-sample.com, 900, 100"), ["a-sample.com", "900", "100"]);
   assert.deepEqual(cells("a-sample.com; 1250,100"), ["a-sample.com", "1250", "100"]);
+  // lines of both kinds in one list
+  assert.deepEqual(gridFromPaste("a-sample.com, 500\nb-sample.com\t$1,250\n\nc-sample.com 700\n\t900"), [["a-sample.com", "500"], ["b-sample.com", "$1,250"], ["c-sample.com", "700"], ["", "900"]]);
 });
 
 test("Afternic CSV", async () => {

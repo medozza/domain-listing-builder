@@ -107,10 +107,12 @@ const joined = (s) => s.replace(/,/g, "");
 
 /** Rows of a pasted list: cells from a spreadsheet, or lines such as "example.com, 2500". */
 export function gridFromPaste(text) {
-  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   // cells copied from a spreadsheet have tabs between them, so a comma is part of the cell
-  if (lines.some((l) => l.includes("\t"))) return dropBlankRows(parseCSV(text, "\t")).map((row) => row.map(str));
-  return lines.map((l) => {
+  if (text.includes("\t") && text.includes('"')) return dropBlankRows(parseCSV(text, "\t")).map((row) => row.map(str));
+  const lines = text.split(/\r?\n/).filter((l) => l.trim());
+  return lines.map((line) => {
+    if (line.includes("\t")) return line.split("\t").map(str);
+    const l = line.trim();
     if (l.includes('"')) return parseCSV(l, l.includes(";") ? ";" : ",")[0].map(str);
     // "a.com,900,100" is a price and a minimum offer. Anywhere else 1,250 is one number, and $1,250 always is.
     const plain = /^[^\s,;]+,\S/.test(l) ? l.replace(/[$€£]\s?\d{1,3}(?:,\d{3})+(?![\d,])/g, joined) : l.replace(THOUSANDS, joined);
