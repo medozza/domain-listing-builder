@@ -109,6 +109,18 @@ test("pasted domains", () => {
   assert.equal(res.records.find((r) => r.key === "beta.io").price, 900);
 });
 
+test("pasted prices with a thousands comma", () => {
+  const cells = (t) => gridFromPaste(t)[0];
+  // cells copied from a spreadsheet, or a price with a thousands comma: once read as 1 dollar
+  assert.deepEqual(cells("a-sample.com\t$1,250\t100"), ["a-sample.com", "$1,250", "100"]);
+  assert.deepEqual(cells("a-sample.com, $1,250"), ["a-sample.com", "$1250"]);
+  assert.deepEqual(cells("a-sample.com 1,200,000"), ["a-sample.com", "1200000"]);
+  assert.deepEqual(cells('a-sample.com,"1,250",100'), ["a-sample.com", "1,250", "100"]);
+  assert.deepEqual(cells("a-sample.com,900,100"), ["a-sample.com", "900", "100"]);
+  assert.deepEqual(cells("a-sample.com, 900, 100"), ["a-sample.com", "900", "100"]);
+  assert.deepEqual(cells("a-sample.com; 1250,100"), ["a-sample.com", "1250", "100"]);
+});
+
 test("Afternic CSV", async () => {
   const { profile } = presetProfile("afternic");
   const built = buildExport(profile, DOMAINS, { settings: SETTINGS });

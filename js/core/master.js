@@ -1,5 +1,6 @@
 // The master domain list: reading it from a spreadsheet or pasted text, merging it
 // into what is already saved (never deleting anything), and writing it back out.
+import { dropBlankRows, parseCSV } from "./csv.js";
 import { FIELDS, FIELD, guessField, isCustom, customId, toStatus, toSaleType } from "./fields.js";
 import { detectHeaderRow, subRowsAfter } from "./template.js";
 import { domainKey, domainDisplay, num, str, truthy, norm } from "./util.js";
@@ -100,9 +101,21 @@ export function mergeImport(grid, plan, existing, opts = {}) {
   return res;
 }
 
-/** Domains pasted one per line, optionally followed by a price ("example.com, 2500"). */
+// A number with a comma for the thousands, such as 1,250 or 1,200,000.
+const THOUSANDS = /(?<![\d,.])\d{1,3}(?:,\d{3})+(?![\d,])/g;
+const joined = (s) => s.replace(/,/g, "");
+
+/** Rows of a pasted list: cells from a spreadsheet, or lines such as "example.com, 2500". */
 export function gridFromPaste(text) {
-  return text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => l.split(/\s*[,;\t]\s*|\s{2,}|\s+(?=[\d$€£])/));
+  const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  // cells copied from a spreadsheet have tabs between them, so a comma is part of the cell
+  if (lines.some((l) => l.includes("\t"))) return dropBlankRows(parseCSV(text, "\t")).map((row) => row.map(str));
+  return lines.map((l) => {
+    if (l.includes('"')) return parseCSV(l, l.includes(";") ? ";" : ",")[0].map(str);
+    // "a.com,900,100" is a price and a minimum offer. Anywhere else 1,250 is one number, and $1,250 always is.
+    const plain = /^[^\s,;]+,\S/.test(l) ? l.replace(/[$€£]\s?\d{1,3}(?:,\d{3})+(?![\d,])/g, joined) : l.replace(THOUSANDS, joined);
+    return plain.split(/\s*[,;]\s*|\s{2,}|\s+(?=[\d$€£])/);
+  });
 }
 
 /** Header and rows for writing the master list to a file. */
